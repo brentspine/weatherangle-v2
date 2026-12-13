@@ -1,0 +1,47 @@
+.hour-details {
+  margin-top: 0.75rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--color-box-border);
+}
+
+.hour-details-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.9rem;
+}
+
+.hour-details-title {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.hour-details-description {
+  margin-left: 0.4rem;
+  font-weight: 400;
+  color: var(--color-text-muted);
+}
+
+.hour-details-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  flex-shrink: 0;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--color-text-main);
+  cursor: pointer;
+
+  &:hover {
+    background: rgba(255, 255, 255, 0.12);
+  }
+
+  .material-symbols-outlined {
+    font-size: 1.15rem;
+  }
+}

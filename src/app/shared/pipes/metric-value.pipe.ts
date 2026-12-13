@@ -1,10 +1,23 @@
 import { Pipe, PipeTransform } from '@angular/core';
 
-export type MetricUnit = 'time' | 'durationSeconds' | 'kmh' | 'mm' | 'percent' | 'index' | 'celsius';
+export type MetricUnit =
+  | 'time'
+  | 'durationSeconds'
+  | 'kmh'
+  | 'mm'
+  | 'cm'
+  | 'percent'
+  | 'index'
+  | 'celsius'
+  | 'hPa'
+  | 'km'
+  | 'mjm2'
+  | 'hours'
+  | 'text';
 
 @Pipe({ name: 'metricValue' })
 export class MetricValuePipe implements PipeTransform {
-  transform(value: number | string | Date | undefined, unit: MetricUnit): string {
+  transform(value: number | string | Date | undefined | null, unit: MetricUnit): string {
     if (value === undefined || value === null) {
       return '–';
     }
@@ -17,13 +30,26 @@ export class MetricValuePipe implements PipeTransform {
       case 'kmh':
         return `${this.round(value)} km/h`;
       case 'mm':
-        return `${this.round(value)} mm`;
+        return `${this.roundTo(value, 1)} mm`;
+      case 'cm':
+        return `${this.roundTo(value, 1)} cm`;
       case 'percent':
         return `${this.round(value)} %`;
       case 'celsius':
-        return `${value}°`;
+        return `${this.round(value)}°`;
       case 'index':
         return `${this.round(value)}`;
+      case 'hPa':
+        return `${this.round(value)} hPa`;
+      case 'km':
+        // Sichtweite kommt in Metern
+        return `${this.roundTo(Number(value) / 1000, 1)} km`;
+      case 'mjm2':
+        return `${this.roundTo(value, 1)} MJ/m²`;
+      case 'hours':
+        return `${this.round(value)} h`;
+      case 'text':
+        return String(value);
     }
   }
 
@@ -41,6 +67,12 @@ export class MetricValuePipe implements PipeTransform {
   }
 
   private round(value: number | string | Date): number {
-    return Math.round(Number(value));
+    // + 0 verhindert die Ausgabe von "-0"
+    return Math.round(Number(value)) + 0;
+  }
+
+  private roundTo(value: number | string | Date, decimals: number): number {
+    const factor = 10 ** decimals;
+    return Math.round(Number(value) * factor) / factor + 0;
   }
 }

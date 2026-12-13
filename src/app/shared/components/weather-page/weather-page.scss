@@ -42,6 +42,57 @@
   color: #d0d0d0;
 }
 
+.current-description {
+  margin: 0.25rem 0 0;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.current-summary {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.4rem 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.85rem;
+  color: var(--color-text-muted);
+
+  li {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+  }
+
+  .material-symbols-outlined {
+    font-size: 1.05rem;
+  }
+}
+
+.forecast-loading,
+.forecast-error {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  min-height: 12rem;
+  padding: 1.5rem;
+  border-radius: clamp(1rem, 2vw, 1.35rem);
+  background: var(--color-box);
+  text-align: center;
+
+  p {
+    margin: 0;
+  }
+
+  .material-symbols-outlined {
+    font-size: 2rem;
+    color: var(--color-text-muted);
+  }
+}
+
 .toggle-row {
   display: flex;
   align-items: center;
@@ -77,5 +128,15 @@
 
   .info-warning-row {
     grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 480px) {
+  .weather-page {
+    padding-inline: 0.75rem;
+  }
+
+  .temperature {
+    font-size: 48px;
   }
 }

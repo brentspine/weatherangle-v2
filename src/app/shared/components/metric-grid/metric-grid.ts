@@ -6,6 +6,8 @@ export interface MetricItem {
   value: number | string | Date | undefined;
   unit: MetricUnit;
   label: string;
+  // Kurze Erklärung, erscheint als Tooltip
+  hint?: string;
 }
 
 @Component({

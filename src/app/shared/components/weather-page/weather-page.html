@@ -1,19 +1,45 @@
 <div class="weather-page">
   <section class="left-column">
-    <app-day-nav
-      [days]="daily()"
-      [selectedIndex]="selectedDayIndex()"
-      (daySelected)="onDaySelected($event)"
-    />
+    @if (forecastResource.error() && !forecastResource.hasValue()) {
+      <div class="forecast-error" role="alert">
+        <span class="material-symbols-outlined">cloud_off</span>
+        <p>{{ i18n.t('weather.loadError') }}</p>
+        <button type="button" class="btn btn-primary btn-sm" (click)="forecastResource.reload()">
+          {{ i18n.t('weather.retry') }}
+        </button>
+      </div>
+    } @else if (!forecastResource.hasValue()) {
+      <div class="forecast-loading">
+        <app-loading-spinner />
+      </div>
+    } @else {
+      <app-day-nav
+        [days]="daily()"
+        [selectedIndex]="selectedDayIndex()"
+        (daySelected)="onDaySelected($event)"
+      />
 
-    @if (selectedDaily(); as day) {
-      <app-weather-card variant="outside" [title]="(day.time | dayMonth) + ' ' + i18n.t('weather.overview')">
-        <app-metric-grid [metrics]="metricsCardA()" />
-      </app-weather-card>
+      @if (selectedDaily(); as day) {
+        @if (dayHours().length > 0) {
+          <app-weather-card variant="outside" [title]="i18n.t('weather.hourly')">
+            <app-hourly-strip
+              [hours]="dayHours()"
+              [currentIndex]="currentHourIndex()"
+              [sunrise]="day.sunrise"
+              [sunset]="day.sunset"
+              [selectedIndex]="selectedHourIndex()"
+              (hourSelected)="onHourSelected($event)"
+            />
+            @if (selectedHour(); as hour) {
+              <app-hour-details [hour]="hour" (closed)="onHourSelected(null)" />
+            }
+          </app-weather-card>
+        }
 
-      <app-weather-card variant="outside" [title]="(day.time | dayMonth) + ' ' + i18n.t('weather.overview')">
-        <app-metric-grid [metrics]="metricsCardB()" />
-      </app-weather-card>
+        <app-weather-card variant="outside" [title]="(day.time | dayMonth) + ' ' + i18n.t('weather.overview')">
+          <app-daily-overview [day]="day" />
+        </app-weather-card>
+      }
     }
 
     <div class="info-warning-row">
@@ -30,6 +56,24 @@
     <p class="temperature">{{ rightTemperature() | metricValue: 'celsius' }}</p>
     <h1 class="place-name">{{ placeName() }}</h1>
     <p class="lat-lon">{{ i18n.t('weather.lat') }}: {{ location().lat }}&nbsp;&nbsp;&nbsp;&nbsp;{{ i18n.t('weather.lon') }}: {{ location().lon }}</p>
+
+    @if (currentSummary(); as summary) {
+      <p class="current-description">{{ summary.description }}</p>
+      <ul class="current-summary">
+        <li [attr.title]="i18n.t('hint.feelsLike')">
+          <span class="material-symbols-outlined">thermostat</span>
+          {{ i18n.t('weather.feelsLike') }} {{ summary.feelsLike | metricValue: 'celsius' }}
+        </li>
+        <li [attr.title]="i18n.t('hint.humidity')">
+          <span class="material-symbols-outlined">humidity_percentage</span>
+          {{ summary.humidity | metricValue: 'percent' }}
+        </li>
+        <li [attr.title]="i18n.t('hint.windCurrent')">
+          <span class="material-symbols-outlined">air</span>
+          {{ summary.wind | metricValue: 'text' }}
+        </li>
+      </ul>
+    }
 
     <div class="toggle-row">
       <app-icon-toggle-button

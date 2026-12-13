@@ -1,4 +1,13 @@
-import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  effect,
+  inject,
+  input,
+  linkedSignal,
+  signal,
+} from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
 import { toasts, ToastSeverity } from 'brents-toasts';
@@ -11,17 +20,33 @@ import { I18nService } from '../../../core/services/i18n.service';
 import { UserService } from '../../../core/services/user.service';
 import { WeatherService } from '../../../core/services/weather.service';
 import { deriveWeatherDescription } from '../../utils/weather-description.util';
+import { currentHourIndex, hoursForDay } from '../../utils/hourly.util';
+import { compassKey, weatherCodeKey } from '../../utils/weather-code.util';
 import { DayMonthPipe } from '../../pipes/day-month.pipe';
 import { MetricValuePipe } from '../../pipes/metric-value.pipe';
+import { DailyOverview } from '../daily-overview/daily-overview';
 import { DayNav } from '../day-nav/day-nav';
+import { HourDetails } from '../hour-details/hour-details';
+import { HourlyStrip } from '../hourly-strip/hourly-strip';
 import { IconToggleButton } from '../icon-toggle-button/icon-toggle-button';
-import { MetricGrid, MetricItem } from '../metric-grid/metric-grid';
+import { LoadingSpinner } from '../loading-spinner/loading-spinner';
 import { WeatherCard } from '../weather-card/weather-card';
 import { WeatherMap } from '../weather-map/weather-map';
 
 @Component({
   selector: 'app-weather-page',
-  imports: [DayNav, WeatherCard, MetricGrid, IconToggleButton, WeatherMap, MetricValuePipe, DayMonthPipe],
+  imports: [
+    DayNav,
+    WeatherCard,
+    HourlyStrip,
+    HourDetails,
+    DailyOverview,
+    IconToggleButton,
+    WeatherMap,
+    LoadingSpinner,
+    MetricValuePipe,
+    DayMonthPipe,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './weather-page.html',
   styleUrl: './weather-page.scss',
@@ -38,7 +63,7 @@ export class WeatherPage {
   protected readonly i18n = inject(I18nService);
 
   // Beobachtet lat und lon und lädt bei Änderungen via weatherService automatisch den neuen Forecast
-  private readonly forecastResource = rxResource({
+  protected readonly forecastResource = rxResource({
     params: () => ({ lat: this.location().lat, lon: this.location().lon }),
     stream: ({ params }) => this.weatherService.getWeather(params.lat, params.lon, 'full', 0, 10),
   });
@@ -48,6 +73,47 @@ export class WeatherPage {
 
   protected readonly selectedDayIndex = signal(0);
   protected readonly selectedDaily = computed(() => this.daily()[this.selectedDayIndex()]);
+
+  // Stunden des gewählten Tages
+  protected readonly dayHours = computed(() => {
+    const day = this.selectedDaily();
+    const hourly = this.forecastResource.value()?.hourly ?? [];
+    return day ? hoursForDay(hourly, day.time) : [];
+  });
+
+  protected readonly currentHourIndex = computed(() =>
+    currentHourIndex(this.dayHours(), this.current()?.time),
+  );
+
+  // Wird bei Tages- oder Ortswechsel automatisch zurückgesetzt
+  protected readonly selectedHourIndex = linkedSignal<unknown, number | null>({
+    source: () => [this.selectedDayIndex(), this.location()],
+    computation: () => null,
+  });
+
+  protected readonly selectedHour = computed(() => {
+    const index = this.selectedHourIndex();
+    return index === null ? undefined : this.dayHours()[index];
+  });
+
+  // Kurze Zusammenfassung der aktuellen Werte unter dem Ortsnamen
+  protected readonly currentSummary = computed(() => {
+    const current = this.current();
+    if (!current) {
+      return null;
+    }
+    const windDirection =
+      current.windDirection === undefined ? '' : ` ${this.i18n.t(compassKey(current.windDirection))}`;
+    return {
+      description: this.i18n.t(weatherCodeKey(current.weatherCode)),
+      feelsLike: current.apparentTemperature,
+      humidity: current.relativeHumidity,
+      wind:
+        current.windSpeed === undefined
+          ? undefined
+          : `${Math.round(current.windSpeed)} km/h${windDirection}`,
+    };
+  });
 
   // Für die große Temperaturanzeige rechts
   protected readonly rightTemperature = computed(() => {
@@ -68,59 +134,6 @@ export class WeatherPage {
   protected readonly isFavorite = computed(() => this.userService.isFavourite(this.place()));
 
   protected readonly placeName = computed(() => this.location().name ?? this.location().displayName);
-
-  protected readonly metricsCardA = computed<MetricItem[]>(() => {
-    const day = this.selectedDaily();
-    if (!day) {
-      return [];
-    }
-    return [
-      { icon: 'wb_twilight', value: day.sunrise, unit: 'time', label: this.i18n.t('metric.sunrise') },
-      { icon: 'bedtime', value: day.sunset, unit: 'time', label: this.i18n.t('metric.sunset') },
-      {
-        icon: 'light_mode',
-        value: day.daylightDuration,
-        unit: 'durationSeconds',
-        label: this.i18n.t('metric.daylight'),
-      },
-      {
-        icon: 'wb_sunny',
-        value: day.sunshineDuration,
-        unit: 'durationSeconds',
-        label: this.i18n.t('metric.sunshine'),
-      },
-      { icon: 'flare', value: day.uvIndexMax, unit: 'index', label: this.i18n.t('metric.uvIndex') },
-    ];
-  });
-
-  protected readonly metricsCardB = computed<MetricItem[]>(() => {
-    const day = this.selectedDaily();
-    if (!day) {
-      return [];
-    }
-    return [
-      {
-        icon: 'water_drop',
-        value: day.precipitationSum,
-        unit: 'mm',
-        label: this.i18n.t('metric.precipitation'),
-      },
-      {
-        icon: 'rainy',
-        value: day.precipitationProbabilityMax,
-        unit: 'percent',
-        label: this.i18n.t('metric.precipitationProbability'),
-      },
-      { icon: 'air', value: day.windSpeedMax, unit: 'kmh', label: this.i18n.t('metric.windSpeed') },
-      { icon: 'thunderstorm', value: day.windGustsMax, unit: 'kmh', label: this.i18n.t('metric.windGusts') },
-      {
-        icon: 'thermostat',
-        value: day.apparentTemperatureMax,
-        unit: 'celsius',
-        label: this.i18n.t('metric.feelsLikeMax'),
-      },
-    ];
-  });
 
   constructor() {
     effect(() => {
@@ -166,6 +179,10 @@ export class WeatherPage {
 
   protected onDaySelected(index: number): void {
     this.selectedDayIndex.set(index);
+  }
+
+  protected onHourSelected(index: number | null): void {
+    this.selectedHourIndex.set(index);
   }
 
   // Damit der Name nicht neu geladen werden muss, wenn man auf die Karte klickt

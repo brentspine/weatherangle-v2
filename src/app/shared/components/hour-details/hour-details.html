@@ -1,0 +1,16 @@
+<section class="hour-details" [attr.aria-label]="i18n.t('weather.hourDetails') + ' ' + title()">
+  <header class="hour-details-header">
+    <h4 class="hour-details-title">
+      {{ title() }} <span class="hour-details-description">{{ description() }}</span>
+    </h4>
+    <button
+      type="button"
+      class="hour-details-close"
+      [attr.aria-label]="i18n.t('weather.closeDetails')"
+      (click)="closed.emit()"
+    >
+      <span class="material-symbols-outlined">close</span>
+    </button>
+  </header>
+  <app-metric-grid [metrics]="metrics()" />
+</section>

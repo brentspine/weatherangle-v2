@@ -1,0 +1,94 @@
+.daily-overview {
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+}
+
+.daily-header {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.daily-icon {
+  width: 3rem;
+  height: 3rem;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.daily-description {
+  flex: 1;
+  min-width: 0;
+  font-size: 1.05rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.daily-temps {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.9rem;
+  flex-shrink: 0;
+}
+
+.daily-temp {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.1rem;
+  line-height: 1;
+  cursor: help;
+
+  .material-symbols-outlined {
+    font-size: 1rem;
+  }
+}
+
+.daily-max {
+  font-size: 1.6rem;
+  font-weight: 700;
+  color: var(--color-accent);
+}
+
+.daily-min {
+  font-size: 1.25rem;
+  color: var(--color-text-muted);
+}
+
+.daily-details {
+  padding-top: 1rem;
+  border-top: 1px solid var(--color-box-border);
+}
+
+.details-toggle {
+  align-self: center;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  padding: 0.3rem 0.8rem;
+  border: none;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--color-text-main);
+  font-size: 0.85rem;
+  cursor: pointer;
+
+  &:hover {
+    background: rgba(255, 255, 255, 0.16);
+  }
+
+  .material-symbols-outlined {
+    font-size: 1.1rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .daily-icon {
+    width: 2.5rem;
+    height: 2.5rem;
+  }
+
+  .daily-max {
+    font-size: 1.35rem;
+  }
+}

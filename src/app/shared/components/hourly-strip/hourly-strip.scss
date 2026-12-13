@@ -1,0 +1,209 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.hourly-strip {
+  position: relative;
+}
+
+.strip-scroller {
+  position: relative;
+  display: flex;
+  gap: 0.5rem;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
+  padding-bottom: 0.6rem;
+  cursor: grab;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.3) transparent;
+
+  &::-webkit-scrollbar {
+    height: 6px;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.3);
+    border-radius: 999px;
+  }
+
+  // Ausblenden der Ränder, wenn dort noch weitere Stunden liegen
+  &.fade-start {
+    mask-image: linear-gradient(to right, transparent 0, #000 2rem);
+  }
+
+  &.fade-end {
+    mask-image: linear-gradient(to left, transparent 0, #000 2rem);
+  }
+
+  &.fade-start.fade-end {
+    mask-image: linear-gradient(to right, transparent 0, #000 2rem, #000 calc(100% - 2rem), transparent 100%);
+  }
+
+  &.dragging {
+    cursor: grabbing;
+    scroll-snap-type: none;
+    user-select: none;
+
+    .hour-card {
+      pointer-events: none;
+    }
+  }
+}
+
+.hour-card {
+  flex: 0 0 4.5rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.6rem 0.25rem;
+  border: none;
+  border-radius: 0.8rem;
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--color-text-main);
+  scroll-snap-align: start;
+  cursor: pointer;
+  transition:
+    background 0.15s ease,
+    opacity 0.15s ease;
+
+  &:hover {
+    background: rgba(255, 255, 255, 0.12);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-text-main);
+    outline-offset: 2px;
+  }
+
+  &.past {
+    opacity: 0.5;
+  }
+
+  &.selected {
+    background: rgba(255, 255, 255, 0.22);
+    opacity: 1;
+  }
+}
+
+.hour-time {
+  font-size: 0.8rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.hour-icon {
+  width: 2.25rem;
+  height: 2.25rem;
+  object-fit: contain;
+  user-select: none;
+}
+
+.hour-temp {
+  font-size: 1.1rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.hour-precip,
+.hour-wind {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.1rem;
+  font-size: 0.72rem;
+  color: var(--color-text-muted);
+  white-space: nowrap;
+
+  .material-symbols-outlined {
+    font-size: 0.85rem;
+  }
+}
+
+.hour-precip {
+  color: #8ec5ff;
+
+  // Platz bleibt erhalten, damit alle Karten gleich hoch sind
+  &.empty {
+    visibility: hidden;
+  }
+}
+
+.hour-wind small {
+  margin-left: 0.1rem;
+  font-size: 0.6rem;
+}
+
+.hour-wind .wind-arrow {
+  display: inline-block;
+  font-size: 0.95rem;
+}
+
+.strip-chevron {
+  position: absolute;
+  top: calc(50% - 0.3rem);
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border: none;
+  border-radius: 999px;
+  background: rgba(20, 16, 22, 0.75);
+  color: var(--color-text-main);
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(-50%);
+  transition: opacity 0.15s ease;
+
+  &.visible {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  &:hover {
+    background: rgba(20, 16, 22, 0.95);
+  }
+
+  .material-symbols-outlined {
+    font-size: 1.25rem;
+  }
+}
+
+.strip-chevron--prev {
+  left: -0.5rem;
+}
+
+.strip-chevron--next {
+  right: -0.5rem;
+}
+
+// Auf Touch-Geräten und schmalen Bildschirmen wird nur gewischt
+@media (max-width: 900px), (pointer: coarse) {
+  .strip-chevron {
+    display: none;
+  }
+
+  .strip-scroller {
+    cursor: auto;
+  }
+}
+
+@media (max-width: 480px) {
+  .hour-card {
+    flex-basis: 4rem;
+  }
+
+  .hour-icon {
+    width: 2rem;
+    height: 2rem;
+  }
+
+  .hour-temp {
+    font-size: 1rem;
+  }
+}

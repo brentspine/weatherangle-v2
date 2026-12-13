@@ -7,7 +7,12 @@
 .metric-row {
   display: flex;
   align-items: center;
+  min-width: 0;
   gap: 0.6rem;
+
+  &[title] {
+    cursor: help;
+  }
 }
 
 .metric-icon {
@@ -30,7 +35,7 @@
 .metric-label {
   font-size: 0.75rem;
   color: var(--color-text-muted);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  line-height: 1.25;
+  // Lange Bezeichnungen umbrechen statt abschneiden
+  overflow-wrap: anywhere;
 }

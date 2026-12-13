@@ -1,0 +1,37 @@
+<div class="daily-overview">
+  <div class="daily-header">
+    <img class="daily-icon" [src]="day().weatherCode | weatherIconUrl: true" alt="" />
+    <span class="daily-description">{{ description() }}</span>
+    <span class="daily-temps">
+      <span class="daily-temp daily-max" [attr.title]="i18n.t('hint.temperatureMax')">
+        <span class="material-symbols-outlined" aria-hidden="true">arrow_upward</span>
+        <span class="visually-hidden">{{ i18n.t('hint.temperatureMax') }}</span>
+        {{ day().temperatureMax | metricValue: 'celsius' }}
+      </span>
+      <span class="daily-temp daily-min" [attr.title]="i18n.t('hint.temperatureMin')">
+        <span class="material-symbols-outlined" aria-hidden="true">arrow_downward</span>
+        <span class="visually-hidden">{{ i18n.t('hint.temperatureMin') }}</span>
+        {{ day().temperatureMin | metricValue: 'celsius' }}
+      </span>
+    </span>
+  </div>
+
+  <app-metric-grid [metrics]="keyMetrics()" />
+
+  @if (expanded()) {
+    <div class="daily-details" id="daily-details">
+      <app-metric-grid [metrics]="detailMetrics()" />
+    </div>
+  }
+
+  <button
+    type="button"
+    class="details-toggle"
+    aria-controls="daily-details"
+    [attr.aria-expanded]="expanded()"
+    (click)="toggleExpanded()"
+  >
+    {{ expanded() ? i18n.t('weather.lessDetails') : i18n.t('weather.moreDetails') }}
+    <span class="material-symbols-outlined">{{ expanded() ? 'expand_less' : 'expand_more' }}</span>
+  </button>
+</div>

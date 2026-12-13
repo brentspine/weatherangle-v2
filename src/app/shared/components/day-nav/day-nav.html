@@ -9,7 +9,7 @@
           (click)="selectDay(i)"
         >
           <div class="day-card-text">
-            <span class="day-card-weekday">{{ day.time | weekdayAbbrev }}</span>
+            <span class="day-card-weekday">{{ day.time | weekdayAbbrev: i18n.lang() }}</span>
             <span class="day-card-date">{{ day.time | dayMonth }}</span>
           </div>
           <img class="day-card-icon" [src]="day.weatherCode | weatherIconUrl: true" alt="" />
