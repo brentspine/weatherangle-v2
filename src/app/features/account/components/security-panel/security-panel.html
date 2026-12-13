@@ -43,6 +43,7 @@
           [email]="currentUser()!.email"
           [loading]="unlockLoading()"
           [errorMessage]="unlockError()"
+          [backLabel]="i18n.t('account.cancel')"
           (submitted)="onCodeSubmit($event)"
           (back)="unlockStep.set('idle')"
         />
