@@ -18,7 +18,18 @@ import {
 } from '@angular/core';
 import { rxResource, takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import * as L from 'leaflet';
-import { Subject, debounceTime, distinctUntilChanged } from 'rxjs';
+import {
+  EMPTY,
+  Subject,
+  catchError,
+  debounceTime,
+  distinctUntilChanged,
+  switchMap,
+  takeUntil,
+  timer,
+} from 'rxjs';
+import { Location } from '../../../core/models/location.models';
+import { LocationService } from '../../../core/services/location.service';
 import { BoundingBox, NearbySettlement } from '../../../core/models/overpass.models';
 import { OverpassService, bboxDiagonalKm, viewportCacheKey } from '../../../core/services/overpass.service';
 import { haversineKm } from '../../utils/geo.util';
@@ -39,6 +50,18 @@ const ACTIVE_MARKER_Z_INDEX_OFFSET = 1000;
 const MIN_SEPARATION_FRACTION = 0.15;
 const MIN_SEPARATION_KM_MIN = 3;
 const MIN_SEPARATION_KM_MAX = 50;
+// Wartezeit nach einem Klick, damit ein Doppelklick (Zoom) keinen Lookup auslöst
+const MAP_CLICK_DELAY_MS = 250;
+// Nominatim zoom 12 = Stadt/Ortsteil-Ebene, passend zu den Overpass-Siedlungen
+const MAP_CLICK_REVERSE_ZOOM = 12;
+// Ältere per Klick angelegte Marker werden entfernt, damit die Karte nicht zuläuft
+const CLICKED_MARKERS_MAX = 5;
+
+interface SettlementMarkerEntry {
+  marker: L.Marker;
+  componentRef: ComponentRef<NearbySettlementMarker>;
+  settlementId: number;
+}
 
 @Component({
   selector: 'app-weather-map',
@@ -59,6 +82,7 @@ export class WeatherMap {
   private readonly mapContainer = viewChild.required<ElementRef<HTMLElement>>('mapContainer');
 
   private readonly overpassService = inject(OverpassService);
+  private readonly locationService = inject(LocationService);
   private readonly appRef = inject(ApplicationRef);
   private readonly envInjector = inject(EnvironmentInjector);
 
@@ -84,6 +108,10 @@ export class WeatherMap {
   // kurz verschwinden lassen. Deshalb nur bei 'resolved' übernehmen.
   private readonly resolvedCandidates = signal<NearbySettlement[]>([]);
 
+  // Per Klick auf die Karte nachgeschlagene Orte, unabhängig vom Overpass-Ergebnis
+  private readonly clickedSettlements = signal<NearbySettlement[]>([]);
+  private nextClickedSettlementId = -1;
+
   // Greedy: behält einen Kandidaten nur, wenn er weit genug von allen bereits behaltenen
   // Punkten entfernt ist (Primary-Marker zählt als erster behaltener Punkt)
   private readonly nearbySettlements = computed<NearbySettlement[]>(() => {
@@ -101,10 +129,15 @@ export class WeatherMap {
     const [primaryLat, primaryLon] = this.markerPosition();
     const kept: NearbySettlement[] = [];
     const keptPoints: [number, number][] = [[primaryLat, primaryLon]];
+    // Angeklickte Orte nicht doppelt anzeigen
+    const clickedNames = new Set(this.clickedSettlements().map((s) => normalizeName(s.name)));
 
     for (const candidate of candidates) {
       if (kept.length >= DISPLAY_MAX) {
         break;
+      }
+      if (clickedNames.has(normalizeName(candidate.name))) {
+        continue;
       }
       const tooClose = keptPoints.some(
         ([lat, lon]) => haversineKm(lat, lon, candidate.lat, candidate.lon) < minSeparationKm,
@@ -121,11 +154,10 @@ export class WeatherMap {
   private map: L.Map | undefined;
   private marker: L.Marker | undefined;
   private nearbyLayerGroup: L.LayerGroup | undefined;
-  private nearbyMarkers: {
-    marker: L.Marker;
-    componentRef: ComponentRef<NearbySettlementMarker>;
-    settlementId: number;
-  }[] = [];
+  private nearbyMarkers: SettlementMarkerEntry[] = [];
+  private clickedMarkers: SettlementMarkerEntry[] = [];
+  private readonly mapClicks = new Subject<L.LatLng>();
+  private readonly mapDoubleClicks = new Subject<void>();
   // Per id statt Marker-Instanz, da Marker bei jedem Refresh neu erzeugt werden
   private lastClickedSettlementId: number | undefined;
 
@@ -151,7 +183,27 @@ export class WeatherMap {
       // Erster Fetch sofort, ohne auf das Debounce unten zu warten
       this.bboxSignal.set(toBoundingBox(map));
       map.on('moveend', () => this.viewportChanges.next(toBoundingBox(map)));
+      map.on('click', (event: L.LeafletMouseEvent) => this.mapClicks.next(event.latlng));
+      map.on('dblclick', () => this.mapDoubleClicks.next());
     });
+
+    // switchMap: ein neuer Klick verwirft einen noch laufenden Lookup
+    this.mapClicks
+      .pipe(
+        switchMap((latlng) =>
+          timer(MAP_CLICK_DELAY_MS).pipe(
+            takeUntil(this.mapDoubleClicks),
+            switchMap(() =>
+              this.locationService
+                .reverseGeocode(latlng.lat, normalizeLon(latlng.lng), MAP_CLICK_REVERSE_ZOOM)
+                // Klick ins Meer o.ä. liefert keinen Ort, dann passiert einfach nichts
+                .pipe(catchError(() => EMPTY)),
+            ),
+          ),
+        ),
+        takeUntilDestroyed(),
+      )
+      .subscribe((location) => this.showClickedLocation(location));
 
     this.viewportChanges
       .pipe(
@@ -196,8 +248,7 @@ export class WeatherMap {
       const [stale, kept] = partition(this.nearbyMarkers, (entry) => !settlementIds.has(entry.settlementId));
       for (const entry of stale) {
         layerGroup.removeLayer(entry.marker);
-        this.appRef.detachView(entry.componentRef.hostView);
-        entry.componentRef.destroy();
+        this.destroyMarkerComponent(entry);
       }
       this.nearbyMarkers = kept;
 
@@ -211,34 +262,15 @@ export class WeatherMap {
           continue;
         }
 
-        const componentRef = createComponent(NearbySettlementMarker, {
-          environmentInjector: this.envInjector,
-        });
-        componentRef.setInput('settlement', settlement);
-        this.appRef.attachView(componentRef.hostView);
-        componentRef.changeDetectorRef.detectChanges();
-        componentRef.instance.detailsRequested.subscribe(() =>
-          this.nearbySettlementSelected.emit(settlement),
-        );
-
-        const marker = L.marker([settlement.lat, settlement.lon], {
-          icon: L.divIcon({
-            className: 'nearby-settlement-icon',
-            html: componentRef.location.nativeElement,
-            iconSize: [0, 0],
-            iconAnchor: [0, 0],
-          }),
-          zIndexOffset: settlement.id === this.lastClickedSettlementId ? ACTIVE_MARKER_Z_INDEX_OFFSET : 0,
-        });
-        componentRef.instance.activated.subscribe(() => this.activateMarker(settlement.id));
-        marker.addTo(layerGroup);
-        this.nearbyMarkers.push({ marker, componentRef, settlementId: settlement.id });
+        this.nearbyMarkers.push(this.createSettlementMarker(settlement, layerGroup, false));
       }
     });
 
     inject(DestroyRef).onDestroy(() => {
       this.map?.remove();
       this.destroyNearbyMarkers();
+      this.clickedMarkers.forEach((entry) => this.destroyMarkerComponent(entry));
+      this.clickedMarkers = [];
     });
   }
 
@@ -255,20 +287,106 @@ export class WeatherMap {
     }
   }
 
+  // Gibt es schon einen Marker mit dem Namen, wird dieser aufgeklappt statt einen neuen anzulegen
+  private showClickedLocation(location: Location): void {
+    const layerGroup = this.nearbyLayerGroup;
+    const name = location.name || location.displayName.split(',')[0]?.trim();
+    if (!layerGroup || !name) {
+      return;
+    }
+    const normalized = normalizeName(name);
+
+    if (this.marker && normalizeName(this.markerLabel()) === normalized) {
+      this.marker.openPopup();
+      return;
+    }
+
+    const existing = [...this.nearbyMarkers, ...this.clickedMarkers].find(
+      (entry) => normalizeName(entry.componentRef.instance.settlement().name) === normalized,
+    );
+    if (existing) {
+      existing.componentRef.instance.expand();
+      return;
+    }
+
+    // Negative ids, damit sie nie mit Overpass-Node-ids kollidieren
+    const id = this.nextClickedSettlementId;
+    this.nextClickedSettlementId -= 1;
+    const settlement: NearbySettlement = {
+      id,
+      lat: location.lat,
+      lon: location.lon,
+      name,
+      place: 'clicked',
+    };
+
+    if (this.clickedMarkers.length >= CLICKED_MARKERS_MAX) {
+      const [oldest] = this.clickedMarkers.splice(0, 1);
+      layerGroup.removeLayer(oldest.marker);
+      this.destroyMarkerComponent(oldest);
+    }
+
+    const entry = this.createSettlementMarker(settlement, layerGroup, true);
+    this.clickedMarkers.push(entry);
+    this.activateMarker(settlement.id);
+    // Blendet gleichnamige Overpass-Marker aus (siehe nearbySettlements)
+    this.clickedSettlements.set(
+      this.clickedMarkers.map((e) => e.componentRef.instance.settlement()),
+    );
+  }
+
+  private createSettlementMarker(
+    settlement: NearbySettlement,
+    layerGroup: L.LayerGroup,
+    expanded: boolean,
+  ): SettlementMarkerEntry {
+    const componentRef = createComponent(NearbySettlementMarker, {
+      environmentInjector: this.envInjector,
+    });
+    componentRef.setInput('settlement', settlement);
+    componentRef.setInput('initiallyExpanded', expanded);
+    this.appRef.attachView(componentRef.hostView);
+    componentRef.changeDetectorRef.detectChanges();
+    // Klicks auf den Marker sollen keinen Karten-Klick (Orts-Lookup) auslösen
+    L.DomEvent.disableClickPropagation(componentRef.location.nativeElement);
+    componentRef.instance.detailsRequested.subscribe(() =>
+      this.nearbySettlementSelected.emit(settlement),
+    );
+    componentRef.instance.activated.subscribe(() => this.activateMarker(settlement.id));
+
+    const marker = L.marker([settlement.lat, settlement.lon], {
+      icon: L.divIcon({
+        className: 'nearby-settlement-icon',
+        html: componentRef.location.nativeElement,
+        iconSize: [0, 0],
+        iconAnchor: [0, 0],
+      }),
+      zIndexOffset: settlement.id === this.lastClickedSettlementId ? ACTIVE_MARKER_Z_INDEX_OFFSET : 0,
+    });
+    marker.addTo(layerGroup);
+    return { marker, componentRef, settlementId: settlement.id };
+  }
+
   private activateMarker(settlementId: number): void {
     this.lastClickedSettlementId = settlementId;
-    for (const { marker, settlementId: id } of this.nearbyMarkers) {
+    for (const { marker, settlementId: id } of [...this.nearbyMarkers, ...this.clickedMarkers]) {
       marker.setZIndexOffset(id === settlementId ? ACTIVE_MARKER_Z_INDEX_OFFSET : 0);
     }
   }
 
   private destroyNearbyMarkers(): void {
-    for (const { componentRef } of this.nearbyMarkers) {
-      this.appRef.detachView(componentRef.hostView);
-      componentRef.destroy();
-    }
+    this.nearbyMarkers.forEach((entry) => this.destroyMarkerComponent(entry));
     this.nearbyMarkers = [];
   }
+
+  private destroyMarkerComponent({ componentRef }: SettlementMarkerEntry): void {
+    this.appRef.detachView(componentRef.hostView);
+    componentRef.destroy();
+  }
+}
+
+function normalizeName(name: string): string {
+  return name.trim().toLocaleLowerCase();
 }
 
 // Leaflet lässt bounds über -180/180 hinauslaufen, Overpass akzeptiert das nicht

@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input, output, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, linkedSignal, output } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { NearbySettlement } from '../../../core/models/overpass.models';
 import { WeatherService } from '../../../core/services/weather.service';
@@ -14,13 +14,15 @@ import { WeatherIconUrlPipe } from '../../pipes/weather-icon-url.pipe';
 })
 export class NearbySettlementMarker {
   readonly settlement = input.required<NearbySettlement>();
+  // Für per Klick angelegte Marker, die direkt aufgeklappt starten sollen
+  readonly initiallyExpanded = input(false);
   readonly detailsRequested = output<void>();
   // Emitted bei Click auf Marker für z-index (damit es auf jeden Fall über anderen Markern liegt
   readonly activated = output<void>();
 
   private readonly weatherService = inject(WeatherService);
 
-  protected readonly expanded = signal(false);
+  protected readonly expanded = linkedSignal(() => this.initiallyExpanded());
 
   // String statt {lat, lon}-Objekt, sonst dedupelt resource() nicht richtig
   private readonly weatherResource = rxResource({
@@ -32,6 +34,12 @@ export class NearbySettlementMarker {
   });
 
   protected readonly current = computed(() => this.weatherResource.value()?.current);
+
+  // Von außen aufrufbar, z.B. wenn auf der Karte ein Ort mit gleichem Namen angeklickt wird
+  expand(): void {
+    this.expanded.set(true);
+    this.activated.emit();
+  }
 
   protected toggle(): void {
     this.expanded.update((value) => !value);
