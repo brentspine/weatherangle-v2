@@ -1,0 +1,23 @@
+@if (headline(); as head) {
+  <div class="insight-headline">
+    @if (head.weatherCode !== undefined) {
+      <img
+        class="insight-headline-icon"
+        [src]="head.weatherCode | weatherIconUrl: head.isDay"
+        alt=""
+      />
+    }
+    <p>{{ head.text }}</p>
+  </div>
+
+  <ul class="insight-list">
+    @for (item of items(); track item.id) {
+      <li class="insight" [class.insight-caution]="item.caution" [class.insight-fun]="item.funFact">
+        <span class="material-symbols-outlined" aria-hidden="true">{{ item.icon }}</span>
+        <span>{{ item.text }}</span>
+      </li>
+    }
+  </ul>
+} @else {
+  <p class="insight-empty">{{ i18n.t('weather.noInfo') }}</p>
+}

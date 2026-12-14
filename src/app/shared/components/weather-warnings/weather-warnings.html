@@ -1,0 +1,77 @@
+@switch (state()) {
+  @case ('loading') {
+    <p class="warnings-loading" aria-live="polite">{{ i18n.t('warnings.loading') }}</p>
+  }
+  @case ('list') {
+    @if (isStale()) {
+      <p class="warnings-stale">
+        <span class="material-symbols-outlined">history</span>
+        {{ i18n.t('warnings.stale') }}
+      </p>
+    }
+    <ul class="warnings-list">
+      @for (warning of warnings(); track warning.id) {
+        <li>
+          <details class="warning" [attr.data-severity]="warning.severity">
+            <summary class="warning-summary">
+              <span class="warning-heading">
+                <span class="warning-title">{{ warning.title }}</span>
+                @if (warning.severityLabel) {
+                  <span class="warning-severity">{{ warning.severityLabel }}</span>
+                }
+              </span>
+              @if (warning.period) {
+                <span class="warning-period">
+                  <span class="material-symbols-outlined">schedule</span>
+                  {{ warning.period }}
+                </span>
+              }
+              <span class="material-symbols-outlined warning-chevron" aria-hidden="true"
+                >expand_more</span
+              >
+            </summary>
+
+            <div class="warning-body">
+              @if (warning.areaName) {
+                <p class="warning-area">
+                  <span class="material-symbols-outlined">location_on</span>
+                  {{ warning.areaName }}
+                </p>
+              }
+              @if (warning.description) {
+                <p class="warning-description">{{ warning.description }}</p>
+              }
+              @if (warning.instructions.length > 0) {
+                <h4 class="warning-subheading">{{ i18n.t('warnings.instructions') }}</h4>
+                <ul class="warning-instructions">
+                  @for (line of warning.instructions; track $index) {
+                    <li>{{ line }}</li>
+                  }
+                </ul>
+              }
+              @if (warning.sourceName || warning.sourceUrl) {
+                <p class="warning-source">
+                  {{ i18n.t('warnings.source') }}:
+                  @if (warning.sourceUrl) {
+                    <a [href]="warning.sourceUrl" target="_blank" rel="noopener noreferrer">
+                      {{ warning.sourceName || warning.sourceUrl }}
+                    </a>
+                  } @else {
+                    {{ warning.sourceName }}
+                  }
+                </p>
+              }
+            </div>
+          </details>
+        </li>
+      }
+    </ul>
+  }
+  @default {
+    @if (emptyView(); as view) {
+      <div class="warnings-empty">
+        <p class="warnings-empty-title">{{ view.message }}</p>
+      </div>
+    }
+  }
+}

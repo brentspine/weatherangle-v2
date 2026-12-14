@@ -157,6 +157,9 @@ export class BackgroundService {
     }
   ];
 
+  // Für die Bildnachweise auf der About-Seite
+  readonly allBackgrounds: readonly BackgroundInfo[] = this.ALL_BACKGROUNDS;
+
   private readonly defaultBackground: BackgroundInfo = this.ALL_BACKGROUNDS[3];
   private readonly authBackground: BackgroundInfo = this.ALL_BACKGROUNDS[8];
 

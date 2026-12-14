@@ -1,0 +1,90 @@
+<app-header />
+
+<main class="about-page">
+  <div class="about-content">
+    <h1 class="welcome-header">{{ i18n.t('about.title') }}</h1>
+
+    <section class="about-section">
+      <h2 class="section-title">{{ i18n.t('about.sectionProject') }}</h2>
+      <p class="section-text">{{ i18n.t('about.projectText') }}</p>
+      <p class="section-text">
+        {{ i18n.t('about.sourceCode') }}
+        <a href="https://brentspine.de/r/github" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </p>
+    </section>
+
+    <section class="about-section">
+      <h2 class="section-title">{{ i18n.t('about.sectionGoals') }}</h2>
+      <dl class="credit-list">
+        @for (goal of goals; track goal.label) {
+          <div class="credit-row">
+            <dt>{{ i18n.t(goal.label) }}</dt>
+            <dd>{{ i18n.t(goal.text) }}</dd>
+          </div>
+        }
+      </dl>
+    </section>
+
+    <section class="about-section">
+      <h2 class="section-title">{{ i18n.t('about.sectionStack') }}</h2>
+      <dl class="credit-list">
+        @for (group of stack; track group.label) {
+          <div class="credit-row">
+            <dt>{{ i18n.t(group.label) }}</dt>
+            <dd>
+              <ul class="stack-tags">
+                @for (item of group.items; track item) {
+                  <li>{{ item }}</li>
+                }
+              </ul>
+            </dd>
+          </div>
+        }
+      </dl>
+    </section>
+
+    <section class="about-section">
+      <h2 class="section-title">{{ i18n.t('about.sectionData') }}</h2>
+      <dl class="credit-list">
+        <div class="credit-row">
+          <dt>{{ i18n.t('about.credit.warnings') }}</dt>
+          <dd>
+            @if (warningProvider(); as provider) {
+              {{ i18n.t('about.warningsProvidedBy') }}
+              @if (provider.url) {
+                <a [href]="provider.url" target="_blank" rel="noopener noreferrer">{{ provider.name }}</a>
+              } @else {
+                {{ provider.name }}
+              }
+              <span class="credit-note">{{ i18n.t('about.warningsLastUsed') }}</span>
+            } @else {
+              <span class="credit-note">{{ i18n.t('about.warningsNotLoaded') }}</span>
+            }
+          </dd>
+        </div>
+        @for (credit of credits; track credit.label) {
+          <div class="credit-row">
+            <dt>{{ i18n.t(credit.label) }}</dt>
+            <dd>
+              <a [href]="credit.url" target="_blank" rel="noopener noreferrer">{{ credit.name }}</a>
+              @if (credit.license) {
+                <span class="credit-note">{{ credit.license }}</span>
+              }
+            </dd>
+          </div>
+        }
+      </dl>
+    </section>
+
+    <section class="about-section">
+      <h2 class="section-title">{{ i18n.t('about.sectionImages') }}</h2>
+      <ul class="image-credits">
+        @for (bg of backgroundCredits; track bg.imageUrl) {
+          <li>
+            <a [href]="bg.authorLink" target="_blank" rel="noopener noreferrer">{{ bg.authorName }}</a>
+          </li>
+        }
+      </ul>
+    </section>
+  </div>
+</main>

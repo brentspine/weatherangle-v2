@@ -36,18 +36,43 @@
           </app-weather-card>
         }
 
-        <app-weather-card variant="outside" [title]="(day.time | dayMonth) + ' ' + i18n.t('weather.overview')">
+        <app-weather-card
+          variant="outside"
+          [title]="(day.time | dayMonth) + ' ' + i18n.t('weather.overview')"
+        >
           <app-daily-overview [day]="day" />
         </app-weather-card>
       }
     }
 
     <div class="info-warning-row">
-      <app-weather-card variant="colored-header" accent="blue" icon="info" [title]="i18n.t('weather.currentInfo')">
-        <p class="placeholder-text">{{ i18n.t('weather.noInfo') }}</p>
+      <app-weather-card
+        variant="colored-header"
+        accent="blue"
+        icon="info"
+        [title]="i18n.t('weather.currentInfo')"
+      >
+        @if (rawForecast(); as forecast) {
+          <app-day-insights
+            [forecast]="forecast"
+            [dayIso]="selectedDayIso()"
+            [warnings]="knownWarnings()"
+          />
+        } @else {
+          <p class="placeholder-text">{{ i18n.t('weather.noInfo') }}</p>
+        }
       </app-weather-card>
-      <app-weather-card variant="colored-header" accent="red" icon="warning" [title]="i18n.t('weather.currentWarnings')">
-        <p class="placeholder-text">{{ i18n.t('weather.noWarnings') }}</p>
+      <app-weather-card
+        variant="colored-header"
+        accent="red"
+        icon="warning"
+        [title]="i18n.t('weather.currentWarnings')"
+      >
+        <app-weather-warnings
+          [response]="warningsResponse()"
+          [loading]="warningsResource.isLoading()"
+          [failed]="!!warningsResource.error()"
+        />
       </app-weather-card>
     </div>
   </section>
@@ -55,7 +80,11 @@
   <section class="right-column">
     <p class="temperature">{{ rightTemperature() | metricValue: 'celsius' }}</p>
     <h1 class="place-name">{{ placeName() }}</h1>
-    <p class="lat-lon">{{ i18n.t('weather.lat') }}: {{ location().lat }}&nbsp;&nbsp;&nbsp;&nbsp;{{ i18n.t('weather.lon') }}: {{ location().lon }}</p>
+    <p class="lat-lon">
+      {{ i18n.t('weather.lat') }}: {{ location().lat }}&nbsp;&nbsp;&nbsp;&nbsp;{{
+        i18n.t('weather.lon')
+      }}: {{ location().lon }}
+    </p>
 
     @if (currentSummary(); as summary) {
       <p class="current-description">{{ summary.description }}</p>

@@ -1,0 +1,14 @@
+<footer class="site-footer">
+  <p class="footer-made">
+    {{ i18n.t('footer.madeWith') }}
+    <span class="material-symbols-outlined footer-heart" [attr.aria-label]="i18n.t('footer.love')" role="img">favorite</span>
+    {{ i18n.t('footer.by') }}
+    <a href="https://brentspine.de/r/github" target="_blank" rel="noopener noreferrer">brentspine</a>
+    {{ i18n.t('footer.for') }} h_da
+  </p>
+  <nav class="footer-links" [attr.aria-label]="i18n.t('footer.navLabel')">
+    <a routerLink="/about">{{ i18n.t('footer.about') }}</a>
+    <span class="footer-separator" aria-hidden="true">·</span>
+    <a href="https://brentspine.de/r/github" target="_blank" rel="noopener noreferrer">GitHub</a>
+  </nav>
+</footer>

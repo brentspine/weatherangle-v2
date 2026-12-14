@@ -17,8 +17,15 @@ export class I18nService {
 
   private readonly translations = computed<TranslationMap>(() => translationMap[this._lang()]);
 
-  t(key: TranslationKey): string {
-    return this.translations()[key];
+  // Platzhalter wie {region} werden durch params ersetzt, unbekannte bleiben stehen
+  t(key: TranslationKey, params?: Record<string, string | number>): string {
+    const text = this.translations()[key];
+    if (!params) {
+      return text;
+    }
+    return text.replace(/\{(\w+)\}/g, (match, name: string) =>
+      name in params ? String(params[name]) : match,
+    );
   }
 
   setLanguage(lang: Language): void {

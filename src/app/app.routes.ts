@@ -18,6 +18,10 @@ export const routes: Routes = [
     loadComponent: () => import('./features/places/places').then((m) => m.Places),
   },
   {
+    path: 'about',
+    loadComponent: () => import('./features/about/about').then((m) => m.About),
+  },
+  {
     path: 'login',
     canActivate: [guestGuard],
     loadComponent: () => import('./features/auth/login/login').then((m) => m.Login),

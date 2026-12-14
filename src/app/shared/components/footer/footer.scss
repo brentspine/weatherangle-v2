@@ -1,0 +1,54 @@
+:host {
+  display: block;
+}
+
+.site-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1.5rem;
+  padding: 1.25rem clamp(1.25rem, 3vw, 2.5rem);
+  color: var(--color-text-muted);
+  font-size: 0.8rem;
+}
+
+p {
+  margin: 0;
+}
+
+.footer-made {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.footer-heart {
+  font-size: 0.95rem;
+  color: var(--color-accent);
+  font-variation-settings: 'FILL' 1;
+}
+
+.footer-links {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+a {
+  color: var(--color-text-main);
+  text-decoration: none;
+
+  &:hover,
+  &:focus-visible {
+    text-decoration: underline;
+  }
+}
+
+@media (max-width: 480px) {
+  .site-footer {
+    justify-content: center;
+    text-align: center;
+  }
+}

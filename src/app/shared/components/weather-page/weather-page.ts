@@ -11,20 +11,26 @@ import {
 import { rxResource } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
 import { toasts, ToastSeverity } from 'brents-toasts';
+import { tap } from 'rxjs';
 import { Place } from '../../../core/models/auth.models';
 import { Location } from '../../../core/models/location.models';
 import { NearbySettlement } from '../../../core/models/overpass.models';
+import { Forecast } from '../../../core/models/weather.models';
+import { AttributionService } from '../../../core/services/attribution.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { BackgroundService } from '../../../core/services/background-service';
 import { I18nService } from '../../../core/services/i18n.service';
 import { UserService } from '../../../core/services/user.service';
+import { WarningService } from '../../../core/services/warning.service';
 import { WeatherService } from '../../../core/services/weather.service';
 import { deriveWeatherDescription } from '../../utils/weather-description.util';
 import { currentHourIndex, hoursForDay } from '../../utils/hourly.util';
+import { dateOf, localIso } from '../../utils/insights/insight-time';
 import { compassKey, weatherCodeKey } from '../../utils/weather-code.util';
 import { DayMonthPipe } from '../../pipes/day-month.pipe';
 import { MetricValuePipe } from '../../pipes/metric-value.pipe';
 import { DailyOverview } from '../daily-overview/daily-overview';
+import { DayInsights } from '../day-insights/day-insights';
 import { DayNav } from '../day-nav/day-nav';
 import { HourDetails } from '../hour-details/hour-details';
 import { HourlyStrip } from '../hourly-strip/hourly-strip';
@@ -32,6 +38,7 @@ import { IconToggleButton } from '../icon-toggle-button/icon-toggle-button';
 import { LoadingSpinner } from '../loading-spinner/loading-spinner';
 import { WeatherCard } from '../weather-card/weather-card';
 import { WeatherMap } from '../weather-map/weather-map';
+import { WeatherWarnings } from '../weather-warnings/weather-warnings';
 
 @Component({
   selector: 'app-weather-page',
@@ -41,8 +48,10 @@ import { WeatherMap } from '../weather-map/weather-map';
     HourlyStrip,
     HourDetails,
     DailyOverview,
+    DayInsights,
     IconToggleButton,
     WeatherMap,
+    WeatherWarnings,
     LoadingSpinner,
     MetricValuePipe,
     DayMonthPipe,
@@ -55,6 +64,8 @@ export class WeatherPage {
   readonly location = input.required<Location>();
 
   private readonly weatherService = inject(WeatherService);
+  private readonly warningService = inject(WarningService);
+  private readonly attributionService = inject(AttributionService);
   private readonly backgroundService = inject(BackgroundService);
   private readonly userService = inject(UserService);
   private readonly authService = inject(AuthService);
@@ -62,22 +73,66 @@ export class WeatherPage {
 
   protected readonly i18n = inject(I18nService);
 
-  // Beobachtet lat und lon und lädt bei Änderungen via weatherService automatisch den neuen Forecast
+  // Beobachtet lat und lon und lädt bei Änderungen via weatherService automatisch den neuen Forecast.
+  // Der Vortag wird mitgeladen, damit die Infokarte mit gestern vergleichen kann.
   protected readonly forecastResource = rxResource({
     params: () => ({ lat: this.location().lat, lon: this.location().lon }),
-    stream: ({ params }) => this.weatherService.getWeather(params.lat, params.lon, 'full', 0, 10),
+    stream: ({ params }) => this.weatherService.getWeather(params.lat, params.lon, 'full', 1, 10),
   });
 
-  protected readonly daily = computed(() => this.forecastResource.value()?.daily ?? []);
-  protected readonly current = computed(() => this.forecastResource.value()?.current);
+  // Rohdaten inklusive Vortag, nur für die Infokarte
+  protected readonly rawForecast = computed(() =>
+    this.forecastResource.hasValue() ? this.forecastResource.value() : undefined,
+  );
+
+  // Ohne den Vortag, damit die Tagesnavigation weiterhin mit heute beginnt
+  private readonly forecast = computed<Forecast | undefined>(() => {
+    const raw = this.rawForecast();
+    if (!raw) {
+      return undefined;
+    }
+    const todayIso = raw.current?.time
+      ? dateOf(raw.current.time)
+      : localIso(Date.now(), raw.timezone.utcOffsetSeconds / 60).slice(0, 10);
+    return { ...raw, daily: raw.daily?.filter((day) => dateOf(day.time) >= todayIso) };
+  });
+
+  protected readonly daily = computed(() => this.forecast()?.daily ?? []);
+  protected readonly current = computed(() => this.forecast()?.current);
+
+  // Wird hier geladen, weil Warnungskarte und Infokarte dieselbe Antwort brauchen
+  protected readonly warningsResource = rxResource({
+    params: () => ({ lat: this.location().lat, lon: this.location().lon }),
+    stream: ({ params }) =>
+      this.warningService
+        .getWarnings(params.lat, params.lon)
+        .pipe(
+          tap((response) =>
+            this.attributionService.recordWarningSource(response.provider, response.attribution),
+          ),
+        ),
+  });
+
+  protected readonly warningsResponse = computed(() =>
+    this.warningsResource.hasValue() ? this.warningsResource.value() : undefined,
+  );
+
+  // Für die Infokarte nur, wenn die Warnungen wirklich bekannt sind
+  protected readonly knownWarnings = computed(() => {
+    const response = this.warningsResponse();
+    return response && (response.status === 'FRESH' || response.status === 'STALE')
+      ? response.warnings
+      : null;
+  });
 
   protected readonly selectedDayIndex = signal(0);
   protected readonly selectedDaily = computed(() => this.daily()[this.selectedDayIndex()]);
+  protected readonly selectedDayIso = computed(() => dateOf(this.selectedDaily()?.time));
 
   // Stunden des gewählten Tages
   protected readonly dayHours = computed(() => {
     const day = this.selectedDaily();
-    const hourly = this.forecastResource.value()?.hourly ?? [];
+    const hourly = this.forecast()?.hourly ?? [];
     return day ? hoursForDay(hourly, day.time) : [];
   });
 
@@ -103,7 +158,9 @@ export class WeatherPage {
       return null;
     }
     const windDirection =
-      current.windDirection === undefined ? '' : ` ${this.i18n.t(compassKey(current.windDirection))}`;
+      current.windDirection === undefined
+        ? ''
+        : ` ${this.i18n.t(compassKey(current.windDirection))}`;
     return {
       description: this.i18n.t(weatherCodeKey(current.weatherCode)),
       feelsLike: current.apparentTemperature,
@@ -133,11 +190,13 @@ export class WeatherPage {
   protected readonly isStartPage = computed(() => this.userService.isStartLocation(this.place()));
   protected readonly isFavorite = computed(() => this.userService.isFavourite(this.place()));
 
-  protected readonly placeName = computed(() => this.location().name ?? this.location().displayName);
+  protected readonly placeName = computed(
+    () => this.location().name ?? this.location().displayName,
+  );
 
   constructor() {
     effect(() => {
-      const forecast = this.forecastResource.value();
+      const forecast = this.forecast();
       if (!forecast) {
         return;
       }
