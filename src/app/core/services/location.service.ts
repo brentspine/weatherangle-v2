@@ -3,6 +3,7 @@ import { Injectable, inject } from '@angular/core';
 import { Observable, catchError, map, of, shareReplay, tap, throwError } from 'rxjs';
 import { Location, LocationSearchParams, NominatimPlace } from '../models/location.models';
 import { GeocodePersistentCache } from '../../shared/utils/geocode-persistent-cache';
+import { haversineKm } from '../../shared/utils/geo.util';
 import { TtlCache } from '../../shared/utils/ttl-cache';
 
 // Nominatim wird direkt vom Client aufgerufen, nicht über environment.apiUrl
@@ -10,6 +11,8 @@ const NOMINATIM_BASE_URL = 'https://nominatim.openstreetmap.org';
 const SESSION_CACHE_TTL_MS = 10 * 60 * 1000;
 const PERSISTENT_CACHE_TTL_MS = 24 * 60 * 60 * 1000;
 const DEFAULT_REVERSE_ZOOM = 12;
+// Unterhalb davon trifft schon der Eintrag unter den angefragten Koordinaten (Proximity-Match)
+const RESULT_CACHE_MIN_DISTANCE_KM = 0.1;
 
 @Injectable({
   providedIn: 'root',
@@ -27,12 +30,17 @@ export class LocationService {
     return this.persistentCache.get(lat, lon) ?? null;
   }
 
+  // true, wenn reverseGeocode ohne Netzwerk-Request auskommt (für Rate-Limiting beim Aufrufer)
+  isReverseGeocodeCached(lat: number, lon: number, zoom: number = DEFAULT_REVERSE_ZOOM): boolean {
+    return !!this.reverseCache.get(reverseKey(lat, lon, zoom)) || !!this.persistentCache.get(lat, lon);
+  }
+
   reverseGeocode(
     lat: number,
     lon: number,
     zoom: number = DEFAULT_REVERSE_ZOOM,
   ): Observable<Location> {
-    const key = `${lat.toFixed(9)},${lon.toFixed(9)}|${zoom}`;
+    const key = reverseKey(lat, lon, zoom);
 
     const cached = this.reverseCache.get(key);
     if (cached) return cached;
@@ -57,7 +65,14 @@ export class LocationService {
           if (response.error) throw new Error('Nominatim could not geocode this location');
           return toLocation(response);
         }),
-        tap((location) => this.persistentCache.set(lat, lon, location)),
+        tap((location) => {
+          this.persistentCache.set(lat, lon, location);
+          // Auch unter den Koordinaten des Ergebnisses ablegen: Pins und Links zeigen auf den Ort
+          // selbst, nicht auf den angefragten Punkt, der bis zu einigen km entfernt liegen kann
+          if (haversineKm(lat, lon, location.lat, location.lon) > RESULT_CACHE_MIN_DISTANCE_KM) {
+            this.persistentCache.set(location.lat, location.lon, location);
+          }
+        }),
         catchError((err) => {
           this.reverseCache.delete(key);
           return throwError(() => err);
@@ -114,6 +129,10 @@ export class LocationService {
     this.searchCache.set(key, request$);
     return request$;
   }
+}
+
+function reverseKey(lat: number, lon: number, zoom: number): string {
+  return `${lat.toFixed(9)},${lon.toFixed(9)}|${zoom}`;
 }
 
 // Auch wenn wir das Zoom Level festlegen, wollen wir Ergebnisse weiter einschränken

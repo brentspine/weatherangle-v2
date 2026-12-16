@@ -4,8 +4,9 @@ import { Observable, catchError, concatMap, filter, from, map, of, switchMap, ti
 import { RouterLink, Router } from '@angular/router';
 import { AuthService } from '../../core/services/auth.service';
 import { BackgroundService } from '../../core/services/background-service';
-import { I18nService } from '../../core/services/i18n.service';
+import { I18nService, TranslationKey } from '../../core/services/i18n.service';
 import { LocationService } from '../../core/services/location.service';
+import { NearbySource, SettingsService } from '../../core/services/settings.service';
 import { SurpriseLocationService } from '../../core/services/surprise-location.service';
 import { UserService } from '../../core/services/user.service';
 import { Place } from '../../core/models/auth.models';
@@ -28,9 +29,17 @@ export class Account {
   private readonly surpriseLocationService = inject(SurpriseLocationService);
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly settingsService = inject(SettingsService);
 
   protected readonly i18n = inject(I18nService);
   protected readonly currentUser = this.authService.currentUser;
+
+  // settings
+  protected readonly nearbySource = this.settingsService.nearbySource;
+  protected readonly nearbySourceOptions: readonly { value: NearbySource; label: TranslationKey }[] = [
+    { value: 'grid', label: 'account.settings.nearbySourceGrid' },
+    { value: 'overpass', label: 'account.settings.nearbySourceOverpass' },
+  ];
 
   // favourites
   protected readonly favouriteNames = signal<Map<string, string>>(new Map());
@@ -177,6 +186,10 @@ export class Account {
       ? this.userService.addFavourite(place)
       : this.userService.removeFavourite(place);
     action.pipe(takeUntilDestroyed(this.destroyRef)).subscribe();
+  }
+
+  protected onNearbySourceChange(source: NearbySource): void {
+    this.settingsService.setNearbySource(source);
   }
 
   protected onLogout(): void {

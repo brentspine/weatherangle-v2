@@ -1,3 +1,5 @@
+import { Location } from './location.models';
+
 export interface OverpassNode {
   type: 'node';
   id: number;
@@ -25,4 +27,6 @@ export interface NearbySettlement {
   name: string;
   place: string;
   population?: number;
+  // Schon aufgelöster Ort (Grid-Modus), wird beim Klick mitgegeben statt neu nachzuschlagen
+  location?: Location;
 }

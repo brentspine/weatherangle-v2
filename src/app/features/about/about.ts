@@ -37,7 +37,7 @@ const CREDITS: Credit[] = [
   },
   {
     label: 'about.credit.nearby',
-    name: 'Overpass API, © OpenStreetMap contributors',
+    name: 'Nominatim and Overpass API, © OpenStreetMap contributors',
     url: 'https://www.openstreetmap.org/copyright',
     license: 'ODbL',
   },

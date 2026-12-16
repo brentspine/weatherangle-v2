@@ -37,6 +37,11 @@ export const en = {
   'account.suggestionsTitle': 'Here are a few places to explore:',
   'account.refreshSuggestions': 'Get new suggestions',
   'account.showSuggestions': 'Show suggestions',
+  'account.sectionSettings': 'Settings',
+  'account.settings.nearbySource': 'Nearby places on the map',
+  'account.settings.nearbySourceGrid': 'Grid and major cities',
+  'account.settings.nearbySourceOverpass': 'Overpass API',
+  'account.settings.nearbySourceHint': 'The grid looks up a few points of the visible map and always shows major cities. Overpass finds more places, but its public servers are often overloaded.',
 
   'login.title': 'Welcome back',
   'login.subtitle': 'Sign in to have the perfect experience.',

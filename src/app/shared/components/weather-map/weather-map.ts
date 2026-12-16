@@ -31,7 +31,10 @@ import {
 import { Location } from '../../../core/models/location.models';
 import { LocationService } from '../../../core/services/location.service';
 import { BoundingBox, NearbySettlement } from '../../../core/models/overpass.models';
-import { OverpassService, bboxDiagonalKm, viewportCacheKey } from '../../../core/services/overpass.service';
+import { bboxDiagonalKm, viewportCacheKey } from '../../../core/services/overpass.service';
+import { NearbySettlementsService } from '../../../core/services/nearby-settlements.service';
+import { SettingsService } from '../../../core/services/settings.service';
+import { I18nService } from '../../../core/services/i18n.service';
 import { haversineKm } from '../../utils/geo.util';
 import { NearbySettlementMarker } from '../nearby-settlement-marker/nearby-settlement-marker';
 
@@ -81,7 +84,9 @@ export class WeatherMap {
 
   private readonly mapContainer = viewChild.required<ElementRef<HTMLElement>>('mapContainer');
 
-  private readonly overpassService = inject(OverpassService);
+  private readonly nearbySettlementsService = inject(NearbySettlementsService);
+  private readonly settingsService = inject(SettingsService);
+  private readonly i18n = inject(I18nService);
   private readonly locationService = inject(LocationService);
   private readonly appRef = inject(ApplicationRef);
   private readonly envInjector = inject(EnvironmentInjector);
@@ -100,12 +105,19 @@ export class WeatherMap {
   private readonly bboxSignal = signal<BoundingBox | undefined>(undefined);
 
   private readonly nearbyResource = rxResource({
-    params: () => this.bboxSignal(),
-    stream: ({ params }) => this.overpassService.nearbySettlements(params),
+    // Quelle und Sprache als Params, damit ein Wechsel in den Einstellungen neu lädt
+    params: () => {
+      const bbox = this.bboxSignal();
+      return bbox
+        ? { bbox, source: this.settingsService.nearbySource(), lang: this.i18n.lang() }
+        : undefined;
+    },
+    stream: ({ params }) => this.nearbySettlementsService.nearbySettlements(params),
   });
 
   // rxResource().value() wird bei Params-Änderung sofort undefined, das würde die Marker
-  // kurz verschwinden lassen. Deshalb nur bei 'resolved' übernehmen.
+  // kurz verschwinden lassen. Deshalb nur bei 'resolved' übernehmen. Im Grid-Modus kommen
+  // mehrere Werte nacheinander, jeder davon ersetzt die Liste.
   private readonly resolvedCandidates = signal<NearbySettlement[]>([]);
 
   // Per Klick auf die Karte nachgeschlagene Orte, unabhängig vom Overpass-Ergebnis

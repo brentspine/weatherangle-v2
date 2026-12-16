@@ -246,6 +246,9 @@ export class WeatherPage {
 
   // Damit der Name nicht neu geladen werden muss, wenn man auf die Karte klickt
   protected onNearbySettlementSelected(settlement: NearbySettlement): void {
-    this.router.navigate(['/places', `@${settlement.lat},${settlement.lon}`]);
+    // Wie im Header: bereits aufgelöster Ort als Navigation State, spart den erneuten Reverse-Request
+    this.router.navigate(['/places', `@${settlement.lat},${settlement.lon}`], {
+      state: settlement.location ? { location: settlement.location } : undefined,
+    });
   }
 }

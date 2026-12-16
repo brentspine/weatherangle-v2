@@ -37,6 +37,11 @@ export const de = {
   'account.suggestionsTitle': 'Hier sind einige Orte zum Entdecken:',
   'account.refreshSuggestions': 'Neue Vorschläge',
   'account.showSuggestions': 'Vorschläge anzeigen',
+  'account.sectionSettings': 'Einstellungen',
+  'account.settings.nearbySource': 'Orte in der Nähe auf der Karte',
+  'account.settings.nearbySourceGrid': 'Raster und Großstädte',
+  'account.settings.nearbySourceOverpass': 'Overpass-API',
+  'account.settings.nearbySourceHint': 'Das Raster fragt einige Punkte der sichtbaren Karte ab und zeigt große Städte immer an. Overpass findet mehr Orte, die öffentlichen Server sind aber oft überlastet.',
 
   'login.title': 'Willkommen zurück',
   'login.subtitle': 'Melde dich an, um das beste Erlebnis zu haben.',
