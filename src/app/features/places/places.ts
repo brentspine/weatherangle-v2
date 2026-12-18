@@ -3,6 +3,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, input } from '@an
 import { rxResource } from '@angular/core/rxjs-interop';
 import { Observable, map, of, throwError } from 'rxjs';
 import { Location } from '../../core/models/location.models';
+import { I18nService } from '../../core/services/i18n.service';
 import { LocationService } from '../../core/services/location.service';
 import { ErrorPage } from '../../shared/components/error-page/error-page';
 import { Header } from '../../shared/components/header/header';
@@ -31,6 +32,7 @@ export class InvalidCoordinatesError extends Error {
 export class Places {
   private readonly locationService = inject(LocationService);
   private readonly browserLocation = inject(BrowserLocation);
+  protected readonly i18n = inject(I18nService);
 
   readonly target = input.required<string>();
 

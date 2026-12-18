@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { I18nService } from '../../core/services/i18n.service';
 import { ErrorPage } from '../../shared/components/error-page/error-page';
 import { Header } from '../../shared/components/header/header';
 
@@ -8,4 +9,6 @@ import { Header } from '../../shared/components/header/header';
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './not-found.html',
 })
-export class NotFound {}
+export class NotFound {
+  protected readonly i18n = inject(I18nService);
+}

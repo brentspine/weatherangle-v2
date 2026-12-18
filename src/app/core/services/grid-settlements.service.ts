@@ -84,7 +84,7 @@ export function majorCitiesInBbox(bbox: BoundingBox, lang: Language): NearbySett
       id: CITY_ID_OFFSET + index,
       lat: city.lat,
       lon: city.lon,
-      name: lang === 'de' ? (city.nameDe ?? city.name) : city.name,
+      name: city.localNames?.[lang] ?? city.name,
       place: 'city',
       population: city.population,
     }));

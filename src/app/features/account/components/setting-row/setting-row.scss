@@ -1,0 +1,46 @@
+:host {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.6rem 1.25rem;
+  padding: 1rem 0;
+}
+
+// Trennlinie zwischen aufeinanderfolgenden Einstellungen
+:host + :host {
+  border-top: 1px solid var(--color-box-border);
+}
+
+:host(:first-of-type) {
+  padding-top: 0;
+}
+
+:host(:last-of-type) {
+  padding-bottom: 0;
+}
+
+:host(.setting-row--stacked) {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.setting-text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.setting-label {
+  font-weight: 500;
+}
+
+.setting-hint {
+  color: var(--color-text-muted);
+  font-size: 0.85rem;
+  margin: 0;
+}
+
+@media (max-width: 480px) {
+  :host {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

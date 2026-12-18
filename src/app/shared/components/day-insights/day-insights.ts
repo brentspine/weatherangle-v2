@@ -3,7 +3,7 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { interval, map } from 'rxjs';
 import { WeatherWarning } from '../../../core/models/warning.models';
 import { Forecast } from '../../../core/models/weather.models';
-import { I18nService, Language } from '../../../core/services/i18n.service';
+import { I18nService } from '../../../core/services/i18n.service';
 import { WeatherIconUrlPipe } from '../../pipes/weather-icon-url.pipe';
 import { Insight, InsightParam } from '../../utils/insights/insight.models';
 import { buildInsights } from '../../utils/insights/insight-selector';
@@ -21,8 +21,6 @@ interface HeadlineView {
   weatherCode?: number;
   isDay: boolean;
 }
-
-const LOCALES: Record<Language, string> = { de: 'de-DE', en: 'en-GB' };
 
 @Component({
   selector: 'app-day-insights',
@@ -79,7 +77,7 @@ export class DayInsights {
       })),
   );
 
-  private readonly locale = computed(() => LOCALES[this.i18n.lang()]);
+  private readonly locale = this.i18n.locale;
 
   private readonly numberFormat = computed(
     () => new Intl.NumberFormat(this.locale(), { maximumFractionDigits: 1 }),

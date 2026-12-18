@@ -14,10 +14,11 @@ import { Location } from '../../core/models/location.models';
 import { Header } from '../../shared/components/header/header';
 import { IconToggleButton } from '../../shared/components/icon-toggle-button/icon-toggle-button';
 import { SecurityPanel } from './components/security-panel/security-panel';
+import { SettingRow } from './components/setting-row/setting-row';
 
 @Component({
   selector: 'app-account',
-  imports: [Header, RouterLink, IconToggleButton, SecurityPanel],
+  imports: [Header, RouterLink, IconToggleButton, SecurityPanel, SettingRow],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './account.html',
   styleUrl: './account.scss',

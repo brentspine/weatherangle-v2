@@ -4,14 +4,14 @@
   @if (isInvalidCoords()) {
     <app-error-page
       [code]="400"
-      title="Invalid coordinates"
-      message="The coordinates in this URL are outside the valid range. Latitude must be between -90 and 90, longitude between -180 and 180."
+      [title]="i18n.t('errorPage.invalidCoords.title')"
+      [message]="i18n.t('errorPage.invalidCoords.message')"
     />
   } @else {
     <app-error-page
       [code]="404"
-      title="Location not found"
-      message="This location could not be found. It may not exist or the name may be misspelled."
+      [title]="i18n.t('errorPage.locationNotFound.title')"
+      [message]="i18n.t('errorPage.locationNotFound.message')"
     />
   }
 } @else if (location(); as loc) {

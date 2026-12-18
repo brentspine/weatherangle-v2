@@ -1,14 +1,12 @@
 import { Pipe, PipeTransform } from '@angular/core';
-import { Language } from '../../core/services/i18n.service';
-
-const LOCALES: Record<Language, string> = { de: 'de-DE', en: 'en-GB' };
+import { DEFAULT_LANGUAGE, Language, LANGUAGES } from '../../core/i18n/languages';
 
 // Sprache wird als Argument übergeben, damit die Pipe pure bleibt und beim Sprachwechsel neu rechnet
 @Pipe({ name: 'weekdayAbbrev' })
 export class WeekdayAbbrevPipe implements PipeTransform {
-  transform(value: string | Date, lang: Language = 'de'): string {
-    const date = new Date(value);
-    const weekday = new Intl.DateTimeFormat(LOCALES[lang], { weekday: 'short' }).format(date);
-    return lang === 'de' ? weekday.slice(0, 2) : weekday.slice(0, 3);
+  transform(value: string | Date, lang: Language = DEFAULT_LANGUAGE): string {
+    const { locale, weekdayLength } = LANGUAGES[lang];
+    const weekday = new Intl.DateTimeFormat(locale, { weekday: 'short' }).format(new Date(value));
+    return weekday.slice(0, weekdayLength);
   }
 }

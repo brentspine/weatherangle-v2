@@ -36,6 +36,58 @@ p {
   gap: 0.6rem;
 }
 
+.footer-end {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1.25rem;
+}
+
+.footer-language {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  color: var(--color-text-muted);
+  cursor: pointer;
+
+  .material-symbols-outlined {
+    font-size: 1rem;
+  }
+
+  &:hover,
+  &:focus-within {
+    color: var(--color-text-main);
+  }
+}
+
+.footer-language-select {
+  padding: 0.15rem 0.45rem;
+  border: 1px solid var(--color-input-border);
+  border-radius: 0.4rem;
+  background: var(--color-input-background);
+  font: inherit;
+  color: var(--color-text-main);
+  cursor: pointer;
+  transition:
+    background 150ms,
+    border-color 150ms;
+
+  &:hover {
+    background: var(--color-input-background-focus);
+  }
+
+  &:focus-visible {
+    outline: none;
+    border-color: var(--color-input-border-focus);
+  }
+
+  // Die aufgeklappte Liste ist undurchsichtig, daher feste dunkle Farben statt der transparenten Variablen
+  option {
+    background-color: var(--color-page-background);
+    color: var(--color-text-main);
+  }
+}
+
 a {
   color: var(--color-text-main);
   text-decoration: none;
@@ -47,7 +99,8 @@ a {
 }
 
 @media (max-width: 480px) {
-  .site-footer {
+  .site-footer,
+  .footer-end {
     justify-content: center;
     text-align: center;
   }

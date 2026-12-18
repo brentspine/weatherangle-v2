@@ -5,6 +5,9 @@ export const en = {
   'header.login': 'Login',
   'header.logout': 'Log out',
 
+  'language.label': 'Language',
+  'language.auto': 'Automatic',
+
   'account.welcome': 'Welcome',
   'account.comingSoon': 'Account settings are coming soon.',
   'account.logout': 'Log out',
@@ -219,6 +222,14 @@ export const en = {
   'about.warningsProvidedBy': 'Warning data provided by',
   'about.warningsLastUsed': '(last used source)',
   'about.warningsNotLoaded': 'No warnings loaded yet. The source is shown once warnings have been requested.',
+
+  'errorPage.dogAlt': 'HTTP {code} dog',
+  'errorPage.notFound.title': 'Page not found',
+  'errorPage.notFound.message': "The page you're looking for doesn't exist.",
+  'errorPage.invalidCoords.title': 'Invalid coordinates',
+  'errorPage.invalidCoords.message': 'The coordinates in this URL are outside the valid range. Latitude must be between -90 and 90, longitude between -180 and 180.',
+  'errorPage.locationNotFound.title': 'Location not found',
+  'errorPage.locationNotFound.message': 'This location could not be found. It may not exist or the name may be misspelled.',
 
   'warnings.loading': 'Loading warnings...',
   'warnings.unavailable': 'Warnings are currently unavailable.',

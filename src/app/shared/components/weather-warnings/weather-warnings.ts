@@ -99,7 +99,7 @@ export class WeatherWarnings {
 
   private readonly dateFormat = computed(
     () =>
-      new Intl.DateTimeFormat(this.i18n.lang(), {
+      new Intl.DateTimeFormat(this.i18n.locale(), {
         weekday: 'short',
         day: '2-digit',
         month: '2-digit',

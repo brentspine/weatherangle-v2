@@ -1,0 +1,9 @@
+<div class="setting-text">
+  <span class="setting-label" [id]="labelId">{{ label() }}</span>
+  @if (hint()) {
+    <p class="setting-hint" [id]="hintId">{{ hint() }}</p>
+  }
+</div>
+<div class="setting-control">
+  <ng-content />
+</div>

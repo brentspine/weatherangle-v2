@@ -113,21 +113,29 @@
 
     <section class="account-section">
       <h2 class="section-title">{{ i18n.t('account.sectionSettings') }}</h2>
-      <div class="setting">
-        <span class="setting-label" id="nearby-source-label">{{ i18n.t('account.settings.nearbySource') }}</span>
-        <div class="segmented" role="radiogroup" aria-labelledby="nearby-source-label">
-          @for (option of nearbySourceOptions; track option.value) {
-            <button
-              type="button"
-              role="radio"
-              class="segmented-option"
-              [class.segmented-option--active]="nearbySource() === option.value"
-              [attr.aria-checked]="nearbySource() === option.value"
-              (click)="onNearbySourceChange(option.value)"
-            >{{ i18n.t(option.label) }}</button>
-          }
-        </div>
-        <p class="setting-hint">{{ i18n.t('account.settings.nearbySourceHint') }}</p>
+      <div class="settings-list">
+        <app-setting-row
+          [label]="i18n.t('account.settings.nearbySource')"
+          [hint]="i18n.t('account.settings.nearbySourceHint')"
+          [stacked]="true"
+        >
+          <div
+            class="segmented"
+            role="radiogroup"
+            [attr.aria-label]="i18n.t('account.settings.nearbySource')"
+          >
+            @for (option of nearbySourceOptions; track option.value) {
+              <button
+                type="button"
+                role="radio"
+                class="segmented-option"
+                [class.segmented-option--active]="nearbySource() === option.value"
+                [attr.aria-checked]="nearbySource() === option.value"
+                (click)="onNearbySourceChange(option.value)"
+              >{{ i18n.t(option.label) }}</button>
+            }
+          </div>
+        </app-setting-row>
       </div>
     </section>
 

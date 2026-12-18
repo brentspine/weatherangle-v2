@@ -1,9 +1,14 @@
-export const de = {
+import { Translations } from './translation.models';
+
+export const de: Translations = {
   'header.search.placeholder': 'Suchen...',
   'header.surpriseMe': 'Überrasch mich',
   'header.account': 'Account',
   'header.login': 'Anmelden',
   'header.logout': 'Abmelden',
+
+  'language.label': 'Sprache',
+  'language.auto': 'Automatisch',
 
   'account.welcome': 'Willkommen',
   'account.comingSoon': 'Kontoeinstellungen folgen in Kürze.',
@@ -220,6 +225,14 @@ export const de = {
   'about.warningsLastUsed': '(zuletzt genutzte Quelle)',
   'about.warningsNotLoaded': 'Noch keine Warnungen geladen. Die Quelle wird angezeigt, sobald Warnungen abgefragt wurden.',
 
+  'errorPage.dogAlt': 'HTTP {code} Hund',
+  'errorPage.notFound.title': 'Seite nicht gefunden',
+  'errorPage.notFound.message': 'Die gesuchte Seite existiert nicht.',
+  'errorPage.invalidCoords.title': 'Ungültige Koordinaten',
+  'errorPage.invalidCoords.message': 'Die Koordinaten in dieser URL liegen außerhalb des gültigen Bereichs. Der Breitengrad muss zwischen -90 und 90 liegen, der Längengrad zwischen -180 und 180.',
+  'errorPage.locationNotFound.title': 'Ort nicht gefunden',
+  'errorPage.locationNotFound.message': 'Dieser Ort konnte nicht gefunden werden. Vielleicht gibt es ihn nicht oder der Name ist falsch geschrieben.',
+
   'warnings.loading': 'Warnungen werden geladen...',
   'warnings.unavailable': 'Warnungen sind derzeit nicht verfügbar.',
   'warnings.notCovered': 'Für diese Region sind keine Warnungen verfügbar.',
@@ -359,4 +372,4 @@ export const de = {
   'error.resetCodeExpired': 'Dein Reset-Code ist abgelaufen. Bitte starte neu.',
   'error.changePasswordExpired': 'Dein Code ist abgelaufen. Bitte starte neu.',
   'error.securitySessionExpired': 'Sitzung abgelaufen. Bitte erneut verifizieren.',
-} as const;
+};

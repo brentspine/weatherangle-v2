@@ -4,11 +4,32 @@
     <span class="material-symbols-outlined footer-heart" [attr.aria-label]="i18n.t('footer.love')" role="img">favorite</span>
     {{ i18n.t('footer.by') }}
     <a href="https://brentspine.de/r/github" target="_blank" rel="noopener noreferrer">brentspine</a>
-    {{ i18n.t('footer.for') }} h_da
+    {{ i18n.t('footer.for') }}
+    <a href="https://www.fbi.h-da.de/" target="_blank" rel="noopener noreferrer">h_da</a>
   </p>
-  <nav class="footer-links" [attr.aria-label]="i18n.t('footer.navLabel')">
-    <a routerLink="/about">{{ i18n.t('footer.about') }}</a>
-    <span class="footer-separator" aria-hidden="true">·</span>
-    <a href="https://brentspine.de/r/github" target="_blank" rel="noopener noreferrer">GitHub</a>
-  </nav>
+  <div class="footer-end">
+    <nav class="footer-links" [attr.aria-label]="i18n.t('footer.navLabel')">
+      <a routerLink="/about">{{ i18n.t('footer.about') }}</a>
+      <span class="footer-separator" aria-hidden="true">·</span>
+      <a href="https://brentspine.de/r/github" target="_blank" rel="noopener noreferrer">GitHub</a>
+    </nav>
+    <label class="footer-language">
+      <span class="material-symbols-outlined" aria-hidden="true">language</span>
+      <select
+        #languageSelect
+        class="footer-language-select"
+        [attr.aria-label]="i18n.t('language.label')"
+        (change)="onLanguageChange(languageSelect.value)"
+      >
+        <option value="auto" [selected]="i18n.preference() === 'auto'">
+          {{ i18n.t('language.auto') }} ({{ i18n.nativeName(i18n.detectedLanguage) }})
+        </option>
+        @for (lang of i18n.supportedLanguages; track lang) {
+          <option [value]="lang" [selected]="i18n.preference() === lang">
+            {{ i18n.nativeName(lang) }}
+          </option>
+        }
+      </select>
+    </label>
+  </div>
 </footer>
