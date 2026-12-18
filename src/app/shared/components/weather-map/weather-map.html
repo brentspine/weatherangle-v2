@@ -1,11 +1,11 @@
 <div class="map-container" #mapContainer></div>
 
-<!-- Wird nach dem Rendern in die linke untere Kartenecke verschoben (siehe WeatherMap) -->
+<!-- Bleibt in jedem Berechtigungszustand sichtbar. Wird nach dem Rendern in die linke untere Kartenecke verschoben (siehe WeatherMap) -->
 <button
   #locateButton
   type="button"
   class="map-locate"
-  [hidden]="!currentLocation.available()"
+  [hidden]="!currentLocation.supported()"
   [disabled]="currentLocation.locating()"
   [attr.aria-label]="i18n.t('location.locateMe')"
   [title]="i18n.t('location.locateMe')"

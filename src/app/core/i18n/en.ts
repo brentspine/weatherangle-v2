@@ -7,6 +7,7 @@ export const en = {
   'header.myLocation': 'My location',
 
   'location.failed': "Couldn't determine your location",
+  'location.blocked': 'Location access is blocked in your browser',
   'location.current': 'Current location',
   'location.locateMe': 'Show weather at my location',
 

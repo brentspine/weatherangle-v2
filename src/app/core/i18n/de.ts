@@ -9,6 +9,7 @@ export const de: Translations = {
   'header.myLocation': 'Mein Standort',
 
   'location.failed': 'Dein Standort konnte nicht ermittelt werden',
+  'location.blocked': 'Der Standortzugriff ist in deinem Browser blockiert',
   'location.current': 'Aktueller Standort',
   'location.locateMe': 'Wetter an meinem Standort anzeigen',
 

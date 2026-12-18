@@ -1,4 +1,4 @@
-import { Injectable, inject, signal } from '@angular/core';
+import { Injectable, computed, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { toasts, ToastSeverity } from 'brents-toasts';
 import { finalize } from 'rxjs';
@@ -19,7 +19,10 @@ export class CurrentLocationService {
 
   private readonly locatingState = signal(false);
   readonly locating = this.locatingState.asReadonly();
+  // Berechtigung nicht verweigert: für Einstiege, die nur bei Erfolgsaussicht angeboten werden
   readonly available = this.geolocation.available;
+  // API vorhanden, unabhängig von der Berechtigung: für Einstiege, die immer sichtbar bleiben
+  readonly supported = computed(() => this.geolocation.permission() !== 'unavailable');
 
   goToCurrentLocation(): void {
     if (this.locatingState()) return;
@@ -30,7 +33,9 @@ export class CurrentLocationService {
       .pipe(finalize(() => this.locatingState.set(false)))
       .subscribe((coords) => {
         if (!coords) {
-          toasts.showToast(this.i18n.t('location.failed'), { severity: ToastSeverity.WARNING });
+          const key =
+            this.geolocation.permission() === 'denied' ? 'location.blocked' : 'location.failed';
+          toasts.showToast(this.i18n.t(key), { severity: ToastSeverity.WARNING });
           return;
         }
         const lat = coords.lat.toFixed(COORD_DECIMALS);

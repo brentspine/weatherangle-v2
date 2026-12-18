@@ -9,6 +9,7 @@ export const fr: Translations = {
   'header.myLocation': 'Ma position',
 
   'location.failed': "Impossible de déterminer ta position",
+  'location.blocked': "L'accès à la position est bloqué dans ton navigateur",
   'location.current': 'Position actuelle',
   'location.locateMe': 'Afficher la météo à ma position',
 
