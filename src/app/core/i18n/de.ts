@@ -6,6 +6,11 @@ export const de: Translations = {
   'header.account': 'Account',
   'header.login': 'Anmelden',
   'header.logout': 'Abmelden',
+  'header.myLocation': 'Mein Standort',
+
+  'location.failed': 'Dein Standort konnte nicht ermittelt werden',
+  'location.current': 'Aktueller Standort',
+  'location.locateMe': 'Wetter an meinem Standort anzeigen',
 
   'language.label': 'Sprache',
   'language.auto': 'Automatisch',

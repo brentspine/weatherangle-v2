@@ -13,11 +13,23 @@
         [ngModel]="searchTerm()"
         (ngModelChange)="searchTerm.set($event)"
         [ngbTypeahead]="search"
-        [resultFormatter]="resultFormatter"
+        [resultFormatter]="itemLabel"
         [inputFormatter]="inputFormatter"
         (selectItem)="onSelectLocation($event)"
+        (focus)="onSearchOpen(searchInput.value)"
+        (click)="onSearchOpen(searchInput.value)"
+        #searchInput
       />
-      <span class="material-symbols-outlined search-icon">search</span>
+      @if (locating()) {
+        <span
+          class="material-symbols-outlined search-icon search-icon--busy"
+          role="status"
+          [attr.aria-label]="i18n.t('header.myLocation')"
+          >progress_activity</span
+        >
+      } @else {
+        <span class="material-symbols-outlined search-icon">search</span>
+      }
     </div>
 
 

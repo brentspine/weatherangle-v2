@@ -4,6 +4,11 @@ export const en = {
   'header.account': 'Account',
   'header.login': 'Login',
   'header.logout': 'Log out',
+  'header.myLocation': 'My location',
+
+  'location.failed': "Couldn't determine your location",
+  'location.current': 'Current location',
+  'location.locateMe': 'Show weather at my location',
 
   'language.label': 'Language',
   'language.auto': 'Automatic',

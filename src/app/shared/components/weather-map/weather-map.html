@@ -1,1 +1,15 @@
 <div class="map-container" #mapContainer></div>
+
+<!-- Wird nach dem Rendern in die linke untere Kartenecke verschoben (siehe WeatherMap) -->
+<button
+  #locateButton
+  type="button"
+  class="map-locate"
+  [hidden]="!currentLocation.available()"
+  [disabled]="currentLocation.locating()"
+  [attr.aria-label]="i18n.t('location.locateMe')"
+  [title]="i18n.t('location.locateMe')"
+  (click)="currentLocation.goToCurrentLocation()"
+>
+  <span class="material-symbols-outlined" aria-hidden="true">location_on</span>
+</button>

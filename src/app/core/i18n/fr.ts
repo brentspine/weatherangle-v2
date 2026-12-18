@@ -6,6 +6,11 @@ export const fr: Translations = {
   'header.account': 'Compte',
   'header.login': 'Connexion',
   'header.logout': 'Déconnexion',
+  'header.myLocation': 'Ma position',
+
+  'location.failed': "Impossible de déterminer ta position",
+  'location.current': 'Position actuelle',
+  'location.locateMe': 'Afficher la météo à ma position',
 
   'language.label': 'Langue',
   'language.auto': 'Automatique',

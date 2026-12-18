@@ -30,6 +30,7 @@ import {
 } from 'rxjs';
 import { Location } from '../../../core/models/location.models';
 import { LocationService } from '../../../core/services/location.service';
+import { CurrentLocationService } from '../../../core/services/current-location.service';
 import { BoundingBox, NearbySettlement } from '../../../core/models/overpass.models';
 import { bboxDiagonalKm, viewportCacheKey } from '../../../core/services/overpass.service';
 import { NearbySettlementsService } from '../../../core/services/nearby-settlements.service';
@@ -83,10 +84,12 @@ export class WeatherMap {
   readonly nearbySettlementSelected = output<NearbySettlement>();
 
   private readonly mapContainer = viewChild.required<ElementRef<HTMLElement>>('mapContainer');
+  private readonly locateButton = viewChild.required<ElementRef<HTMLElement>>('locateButton');
 
   private readonly nearbySettlementsService = inject(NearbySettlementsService);
   private readonly settingsService = inject(SettingsService);
-  private readonly i18n = inject(I18nService);
+  protected readonly i18n = inject(I18nService);
+  protected readonly currentLocation = inject(CurrentLocationService);
   private readonly locationService = inject(LocationService);
   private readonly appRef = inject(ApplicationRef);
   private readonly envInjector = inject(EnvironmentInjector);
@@ -182,6 +185,14 @@ export class WeatherMap {
         attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
         maxZoom: 19,
       }).addTo(map);
+
+      // Der Button wird von Angular gerendert (Bindings bleiben aktiv) und nur in die
+      // Leaflet-Ecke umgehängt, damit er wie die Attribution zur Karte gehört
+      const locateButton = this.locateButton().nativeElement;
+      L.DomEvent.disableClickPropagation(locateButton);
+      const locateControl = new L.Control({ position: 'bottomleft' });
+      locateControl.onAdd = () => locateButton;
+      locateControl.addTo(map);
 
       const marker = L.marker(this.markerPosition()).addTo(map);
       if (this.markerLabel()) {

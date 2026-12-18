@@ -68,6 +68,16 @@
   font-size: 1rem;
   color: rgba(255, 255, 255, 0.75);
   pointer-events: none;
+
+  &--busy {
+    animation: search-spin 1s linear infinite;
+  }
+}
+
+@keyframes search-spin {
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 .account-menu {
