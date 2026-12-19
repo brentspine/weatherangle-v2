@@ -1,9 +1,20 @@
 import { Location as BrowserLocation } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  computed,
+  effect,
+  inject,
+  input,
+  untracked,
+} from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
+import { Router } from '@angular/router';
 import { Observable, map, of, throwError } from 'rxjs';
 import { Location } from '../../core/models/location.models';
 import { I18nService } from '../../core/services/i18n.service';
+import { LastPlaceService } from '../../core/services/last-place.service';
 import { LocationService } from '../../core/services/location.service';
 import { ErrorPage } from '../../shared/components/error-page/error-page';
 import { Header } from '../../shared/components/header/header';
@@ -48,6 +59,19 @@ export class Places {
     const err = this.locationError();
     return err instanceof InvalidCoordinatesError;
   });
+
+  constructor() {
+    const lastPlace = inject(LastPlaceService);
+    const router = inject(Router);
+
+    // Nur erfolgreich aufgelöste Orte merken, damit das Logo nie zu einer Fehlerseite zurückführt
+    effect(() => {
+      if (this.locationResource.status() !== 'resolved') return;
+      const location = this.locationResource.value();
+      if (location) untracked(() => lastPlace.remember(router.url, location));
+    });
+    inject(DestroyRef).onDestroy(() => lastPlace.leave());
+  }
 
   private resolveTarget(target: string): Observable<Location | undefined> {
     const coords = COORD_TARGET_PATTERN.exec(target);

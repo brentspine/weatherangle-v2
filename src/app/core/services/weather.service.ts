@@ -2,7 +2,12 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
+import { cachedRequest } from '../../shared/utils/cached-request';
+import { TtlCache } from '../../shared/utils/ttl-cache';
 import { Forecast } from '../models/weather.models';
+
+// Kurz zwischenspeichern, damit die Rückkehr zu einem Ort (z.B. per Logo) sofort rendert
+const CACHE_TTL_MS = 5 * 60 * 1000;
 
 export type WeatherDetailLevel = 'preview' | 'detailed' | 'full';
 
@@ -12,6 +17,7 @@ export type WeatherDetailLevel = 'preview' | 'detailed' | 'full';
 export class WeatherService {
   private readonly http = inject(HttpClient);
   private readonly baseUrl = `${environment.apiUrl}/weather`;
+  private readonly cache = new TtlCache<string, Observable<Forecast>>(CACHE_TTL_MS);
 
   getWeather(
     latitude: number,
@@ -32,6 +38,8 @@ export class WeatherService {
       params = params.set('forecastDays', forecastDays.toString());
     }
 
-    return this.http.get<Forecast>(`${this.baseUrl}/forecast`, { params });
+    return cachedRequest(this.cache, params.toString(), () =>
+      this.http.get<Forecast>(`${this.baseUrl}/forecast`, { params }),
+    );
   }
 }

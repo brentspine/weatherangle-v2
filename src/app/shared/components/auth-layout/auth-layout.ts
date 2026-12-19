@@ -1,10 +1,10 @@
 import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { LogoLink } from '../logo-link/logo-link';
 import { BackgroundService } from '../../../core/services/background-service';
 
 @Component({
   selector: 'app-auth-layout',
-  imports: [RouterLink],
+  imports: [LogoLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './auth-layout.html',
   styleUrl: './auth-layout.scss',

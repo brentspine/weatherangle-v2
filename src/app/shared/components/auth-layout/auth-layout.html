@@ -1,8 +1,6 @@
 <main class="auth-page">
   <section class="auth-box" aria-labelledby="auth-title">
-    <a routerLink="/" class="logo-link" aria-label="WeatherAngle home">
-      <img class="site-logo" src="logo_white.png" alt="Weatherangle" height="75" width="670">
-    </a>
+    <app-logo-link variant="auth" />
 
     <h1 class="welcome-header" id="auth-title">{{ title() }}</h1>
     @if (subtitle()) {

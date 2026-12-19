@@ -1,0 +1,38 @@
+:host {
+  display: contents;
+}
+
+.logo-link {
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+  flex-shrink: 1;
+}
+
+.logo {
+  // Höhe nur als Obergrenze, damit das Logo auf schmalen Bildschirmen proportional schrumpft
+  max-height: clamp(2.1rem, 3.5vw, 2.6rem);
+  max-width: 100%;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+}
+
+.logo-link--auth {
+  display: flex;
+  justify-content: center;
+  // clamp(Minimum, Bevorzugt, Maximum)
+  margin-bottom: clamp(1.5rem, 3vw, 2rem);
+
+  .logo {
+    max-height: none;
+    height: clamp(2.4rem, 4vw, 3.25rem);
+    max-width: min(100%, 18rem);
+  }
+}
+
+@media (max-width: 480px) {
+  .logo-link--auth .logo {
+    height: 2.35rem;
+  }
+}

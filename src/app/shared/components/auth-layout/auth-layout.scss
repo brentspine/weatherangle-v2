@@ -17,20 +17,6 @@
   -webkit-backdrop-filter: blur(20px);
 }
 
-.logo-link {
-  display: flex;
-  justify-content: center;
-  // clamp(Minimum, Bevorzugt, Maximum)
-  margin-bottom: clamp(1.5rem, 3vw, 2rem);
-}
-
-.site-logo {
-  height: clamp(2.4rem, 4vw, 3.25rem);
-  width: auto;
-  max-width: min(100%, 18rem);
-  object-fit: contain;
-}
-
 @media (max-width: 480px) {
   .auth-page {
     align-items: stretch;
@@ -40,9 +26,5 @@
   .auth-box {
     width: 100%;
     align-self: center;
-  }
-
-  .site-logo {
-    height: 2.35rem;
   }
 }

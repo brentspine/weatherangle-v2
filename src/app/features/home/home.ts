@@ -6,6 +6,7 @@ import { AuthService } from '../../core/services/auth.service';
 import { BackgroundService } from '../../core/services/background-service';
 import { Coordinates, GeolocationService } from '../../core/services/geolocation.service';
 import { I18nService } from '../../core/services/i18n.service';
+import { LastPlaceService } from '../../core/services/last-place.service';
 import { LocationService } from '../../core/services/location.service';
 import { Header } from '../../shared/components/header/header';
 import { LoadingSpinner } from '../../shared/components/loading-spinner/loading-spinner';
@@ -49,6 +50,8 @@ export class Home {
 
   constructor() {
     inject(BackgroundService).resetToDefault();
+    // Home ist selbst eine Wetterseite und löst die zuletzt besuchte Ortsseite ab
+    inject(LastPlaceService).clear();
   }
 
   // Genaue Koordinaten behalten, Nominatim liefert nur den Namen dazu

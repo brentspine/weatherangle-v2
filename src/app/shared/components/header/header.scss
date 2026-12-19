@@ -7,22 +7,6 @@
   padding: 0 clamp(1.25rem, 3vw, 2.5rem);
 }
 
-.logo-link {
-  display: inline-flex;
-  align-items: center;
-  min-width: 0;
-  flex-shrink: 1;
-}
-
-.logo {
-  // Höhe nur als Obergrenze, damit das Logo auf schmalen Bildschirmen proportional schrumpft
-  max-height: clamp(2.1rem, 3.5vw, 2.6rem);
-  max-width: 100%;
-  width: auto;
-  height: auto;
-  object-fit: contain;
-}
-
 .header-right {
   display: flex;
   flex-shrink: 0;

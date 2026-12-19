@@ -27,6 +27,7 @@ import { CurrentLocationService } from '../../../core/services/current-location.
 import { I18nService } from '../../../core/services/i18n.service';
 import { LocationService } from '../../../core/services/location.service';
 import { SurpriseLocationService } from '../../../core/services/surprise-location.service';
+import { LogoLink } from '../logo-link/logo-link';
 
 // Neben echten Suchtreffern gibt es zwei Aktionen, die bei leerem Suchfeld angeboten werden
 type SearchItem = { kind: 'place'; location: Location } | { kind: 'locate' } | { kind: 'surprise' };
@@ -36,7 +37,7 @@ const SURPRISE_ITEM: SearchItem = { kind: 'surprise' };
 
 @Component({
   selector: 'app-header',
-  imports: [RouterLink, FormsModule, NgbTypeahead],
+  imports: [RouterLink, FormsModule, NgbTypeahead, LogoLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './header.html',
   styleUrl: './header.scss',
