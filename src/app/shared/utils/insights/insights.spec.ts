@@ -1,8 +1,10 @@
+import { AirQualityHour } from '../../../core/models/air-quality.models';
 import { WeatherWarning } from '../../../core/models/warning.models';
 import { DailyWeather, Forecast, HourlyWeather } from '../../../core/models/weather.models';
 import { buildInsightContext } from './insight-context';
 import { InsightInput } from './insight.models';
 import { buildInsights } from './insight-selector';
+import { FACT_RULES } from './insight-rules';
 import { eligibleFunFacts, moonAgeDays } from './fun-facts';
 import { seededPick, seededRandom } from './seeded-random';
 
@@ -407,6 +409,65 @@ describe('insights', () => {
       // Vollmond am 25.01.2024 um 17:54 UTC
       const age = moonAgeDays(Date.parse('2024-01-25T17:54:00Z'));
       expect(Math.abs(age - 14.77)).toBeLessThan(1);
+    });
+  });
+
+  describe('air quality and pollen', () => {
+    function airQuality(aqiAt: (hour: number) => number | null): AirQualityHour[] {
+      return Array.from({ length: 24 }, (_, hour) => ({
+        time: `${TODAY}T${String(hour).padStart(2, '0')}:00`,
+        europeanAqi: aqiAt(hour),
+        pm25: null,
+        pm10: null,
+        ozone: null,
+        nitrogenDioxide: null,
+        pollen: { alder: null, birch: null, grass: null, mugwort: null, olive: null, ragweed: null },
+      }));
+    }
+
+    function find(overrides: Partial<InsightInput>, id: string) {
+      const ctx = buildInsightContext(input(overrides))!;
+      return FACT_RULES.map((rule) => rule(ctx)).find((insight) => insight?.id === id) ?? null;
+    }
+
+    it('reports poor air quality at the upcoming peak', () => {
+      const aq = find({ airQuality: airQuality((h) => (h === 17 ? 65 : 30)) }, 'airQuality');
+      expect(aq?.key).toBe('insight.airQuality.poor');
+      expect(aq?.params).toEqual({ time: '17:00' });
+      expect(aq?.caution).toBe(false);
+    });
+
+    it('ignores a bad hour that already passed today', () => {
+      expect(find({ airQuality: airQuality((h) => (h === 6 ? 90 : 30)) }, 'airQuality')).toBeNull();
+    });
+
+    it('marks very poor air quality as caution', () => {
+      const aq = find({ airQuality: airQuality(() => 85) }, 'airQuality');
+      expect(aq?.key).toBe('insight.airQuality.veryPoor');
+      expect(aq?.caution).toBe(true);
+    });
+
+    it('stays silent without air quality data', () => {
+      expect(find({ airQuality: null }, 'airQuality')).toBeNull();
+    });
+
+    it('points to the warnings card for pollen alerts of the selected day', () => {
+      const one = find({ pollenAlertDays: [{ type: 'GRASS', days: [TODAY] }] }, 'pollen');
+      expect(one?.key).toBe('insight.pollen.one');
+      expect(one?.params).toEqual({ type: { key: 'pollen.type.grass' } });
+
+      const many = find(
+        {
+          pollenAlertDays: [
+            { type: 'GRASS', days: [TODAY] },
+            { type: 'BIRCH', days: [TODAY] },
+          ],
+        },
+        'pollen',
+      );
+      expect(many?.params).toEqual({ count: 2 });
+
+      expect(find({ pollenAlertDays: [{ type: 'GRASS', days: ['2026-12-15'] }] }, 'pollen')).toBeNull();
     });
   });
 

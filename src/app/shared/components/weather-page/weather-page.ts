@@ -17,9 +17,12 @@ import { Location } from '../../../core/models/location.models';
 import { NearbySettlement } from '../../../core/models/overpass.models';
 import { Forecast } from '../../../core/models/weather.models';
 import { AttributionService } from '../../../core/services/attribution.service';
+import { AirQualityService } from '../../../core/services/air-quality.service';
 import { AuthService } from '../../../core/services/auth.service';
+import { PollenSyncService } from '../../../core/services/pollen-sync.service';
 import { BackgroundService } from '../../../core/services/background-service';
 import { I18nService } from '../../../core/services/i18n.service';
+import { SettingsService } from '../../../core/services/settings.service';
 import { UserService } from '../../../core/services/user.service';
 import { WarningService } from '../../../core/services/warning.service';
 import { WeatherService } from '../../../core/services/weather.service';
@@ -27,6 +30,8 @@ import { deriveWeatherDescription } from '../../utils/weather-description.util';
 import { currentHourIndex, hoursForDay } from '../../utils/hourly.util';
 import { dateOf, localIso } from '../../utils/insights/insight-time';
 import { compassKey, weatherCodeKey } from '../../utils/weather-code.util';
+import { formatMetric } from '../../utils/units.util';
+import { buildPollenAlerts } from '../../utils/pollen/pollen-alerts';
 import { DayMonthPipe } from '../../pipes/day-month.pipe';
 import { MetricValuePipe } from '../../pipes/metric-value.pipe';
 import { DailyOverview } from '../daily-overview/daily-overview';
@@ -65,6 +70,10 @@ export class WeatherPage {
 
   private readonly weatherService = inject(WeatherService);
   private readonly warningService = inject(WarningService);
+  private readonly airQualityService = inject(AirQualityService);
+  private readonly settingsService = inject(SettingsService);
+  // Übernimmt beim ersten Gebrauch die Serverkopie der Pollenarten, falls synchronisiert
+  private readonly pollenTypes = inject(PollenSyncService).types;
   private readonly attributionService = inject(AttributionService);
   private readonly backgroundService = inject(BackgroundService);
   private readonly userService = inject(UserService);
@@ -72,6 +81,7 @@ export class WeatherPage {
   private readonly router = inject(Router);
 
   protected readonly i18n = inject(I18nService);
+  protected readonly units = this.settingsService.unitSystem;
 
   // Beobachtet lat und lon und lädt bei Änderungen via weatherService automatisch den neuen Forecast.
   // Der Vortag wird mitgeladen, damit die Infokarte mit gestern vergleichen kann.
@@ -125,6 +135,41 @@ export class WeatherPage {
       : null;
   });
 
+  // Luftqualität und Pollen, parallel zum Forecast. Ein Fehler blendet nur diese Teile aus
+  protected readonly airQualityResource = rxResource({
+    params: () => ({ lat: this.location().lat, lon: this.location().lon }),
+    stream: ({ params }) => this.airQualityService.getAirQuality(params.lat, params.lon),
+  });
+
+  protected readonly airQualityHours = computed(() =>
+    this.airQualityResource.hasValue() ? this.airQualityResource.value().hourly : null,
+  );
+
+  // Persönliche Pollenwarnungen, nur wenn der Nutzer Pollenarten gewählt hat
+  protected readonly pollenResult = computed(() => {
+    const types = this.pollenTypes();
+    if (types.length === 0 || !this.airQualityResource.hasValue()) {
+      return null;
+    }
+    const airQuality = this.airQualityResource.value();
+    return buildPollenAlerts({
+      hours: airQuality.hourly,
+      types,
+      offsetMinutes: airQuality.timezone.utcOffsetSeconds / 60,
+      nowMs: Date.now(),
+    });
+  });
+
+  protected readonly pollenAlerts = computed(() => this.pollenResult()?.alerts ?? []);
+  protected readonly pollenNoData = computed(() => this.pollenResult()?.noData ?? false);
+  protected readonly pollenTodayIso = computed(() => this.pollenResult()?.todayIso ?? null);
+  protected readonly pollenAlertDays = computed(() =>
+    this.pollenAlerts().map((alert) => ({
+      type: alert.type,
+      days: alert.days.map((day) => day.dayIso),
+    })),
+  );
+
   protected readonly selectedDayIndex = signal(0);
   protected readonly selectedDaily = computed(() => this.daily()[this.selectedDayIndex()]);
   protected readonly selectedDayIso = computed(() => dateOf(this.selectedDaily()?.time));
@@ -168,7 +213,7 @@ export class WeatherPage {
       wind:
         current.windSpeed === undefined
           ? undefined
-          : `${Math.round(current.windSpeed)} km/h${windDirection}`,
+          : `${formatMetric(current.windSpeed, 'kmh', this.units())}${windDirection}`,
     };
   });
 

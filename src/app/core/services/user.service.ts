@@ -1,5 +1,6 @@
 import { Injectable, inject } from '@angular/core';
-import { Observable, tap } from 'rxjs';
+import { Observable, map, tap } from 'rxjs';
+import { PollenType } from '../models/air-quality.models';
 import { CurrentUser, Place } from '../models/auth.models';
 import { AuthService } from './auth.service';
 import { UserApiService } from './user-api.service';
@@ -43,6 +44,27 @@ export class UserService {
           favourites: user.favourites.filter((fav) => !isSamePlace(fav, place)),
         })),
       ),
+    );
+  }
+
+  enablePollenSync(types: PollenType[]): Observable<void> {
+    return this.savePollenAlerts(types, true);
+  }
+
+  updatePollenAlerts(types: PollenType[]): Observable<void> {
+    return this.savePollenAlerts(types, false);
+  }
+
+  disablePollenSync(): Observable<void> {
+    return this.userApi
+      .disablePollenSync()
+      .pipe(tap(() => this.patchCurrentUser((user) => ({ ...user, pollenSync: null }))));
+  }
+
+  private savePollenAlerts(types: PollenType[], consent: boolean): Observable<void> {
+    return this.userApi.savePollenAlerts(types, consent).pipe(
+      tap((pollenSync) => this.patchCurrentUser((user) => ({ ...user, pollenSync }))),
+      map(() => undefined),
     );
   }
 

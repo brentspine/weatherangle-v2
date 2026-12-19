@@ -1,3 +1,4 @@
+import { AirQualityHour } from '../../../core/models/air-quality.models';
 import { WeatherWarning } from '../../../core/models/warning.models';
 import { DayFrame, InsightContext, InsightInput } from './insight.models';
 import { addDays, dateOf, dayStartUtcMs, hourOf, isoOf, localIso } from './insight-time';
@@ -45,8 +46,31 @@ export function buildInsightContext(input: InsightInput): InsightContext | null 
     locationOffsetMinutes,
     browserOffsetMinutes,
     dayWarnings: warningsForDay(input.warnings, dayIso, locationOffsetMinutes, nowMs),
+    airQualityHours: airQualityForDay(
+      input.airQuality,
+      dayIso,
+      frame === 'today' ? currentHourPrefix : null,
+    ),
+    pollenAlertTypes: (input.pollenAlertDays ?? [])
+      .filter((entry) => entry.days.includes(dayIso))
+      .map((entry) => entry.type),
     seed: `${dayIso}|${forecast.lat.toFixed(2)}|${forecast.lon.toFixed(2)}`,
   };
+}
+
+function airQualityForDay(
+  hours: readonly AirQualityHour[] | null | undefined,
+  dayIso: string,
+  fromHourPrefix: string | null,
+): AirQualityHour[] | null {
+  if (!hours) {
+    return null;
+  }
+  return hours.filter(
+    (h) =>
+      dateOf(h.time) === dayIso &&
+      (fromHourPrefix === null || isoOf(h.time).slice(0, 13) >= fromHourPrefix),
+  );
 }
 
 // Warnungen haben echte Zeitstempel mit Offset, der Tag ist ein Ortstag

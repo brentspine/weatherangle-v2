@@ -30,6 +30,11 @@ const CREDITS: Credit[] = [
     license: 'CC BY 4.0',
   },
   {
+    label: 'about.credit.airQuality',
+    name: 'Copernicus Atmosphere Monitoring Service (CAMS) via Open-Meteo',
+    url: 'https://atmosphere.copernicus.eu/',
+  },
+  {
     label: 'about.credit.geocoding',
     name: 'Nominatim, © OpenStreetMap contributors',
     url: 'https://www.openstreetmap.org/copyright',

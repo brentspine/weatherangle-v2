@@ -2,7 +2,9 @@ import { HourlyWeather } from '../../../core/models/weather.models';
 import { TranslationKey } from '../../../core/services/i18n.service';
 import { weatherCodeKey } from '../weather-code.util';
 import { INSIGHT_CONFIG, TemperatureBand } from './insight.config';
-import { Insight, InsightContext, InsightRule } from './insight.models';
+import { Insight, InsightContext, InsightParam, InsightRule } from './insight.models';
+import { MeasureUnit } from '../units.util';
+import { POLLEN_NAME_KEY } from '../pollen/pollen-names';
 import { addDays, dateOf, hourEndLabel, hourOf, isoOf, minutesOf } from './insight-time';
 import { hourLabel } from '../hourly.util';
 import { seededPick } from './seeded-random';
@@ -16,6 +18,11 @@ const { scores } = INSIGHT_CONFIG;
 /** Rundet und vermeidet "-0" */
 export function roundTemp(value: number): number {
   return Math.round(value) || 0;
+}
+
+/** Metrischer Messwert, die Komponente rechnet ins gewählte Einheitensystem um */
+export function measure(value: number, unit: MeasureUnit): InsightParam {
+  return { measure: value, unit };
 }
 
 export function temperatureBand(max: number): TemperatureBand {
@@ -121,7 +128,7 @@ export function headlineRule(ctx: InsightContext): Insight | null {
       return {
         ...base,
         key: 'insight.headline.tonight',
-        params: { greeting, min: roundTemp(nightMin) },
+        params: { greeting, min: measure(nightMin, 'temp') },
         weatherCode: ctx.current?.weatherCode ?? weatherCode,
       };
     }
@@ -131,7 +138,7 @@ export function headlineRule(ctx: InsightContext): Insight | null {
       params: {
         greeting,
         adj: { key: bandKey(band, variant === 2) },
-        max: roundTemp(max),
+        max: measure(max, 'temp'),
       },
       weatherCode,
     };
@@ -143,8 +150,8 @@ export function headlineRule(ctx: InsightContext): Insight | null {
       key: variant === 1 ? 'insight.headline.tomorrow.1' : 'insight.headline.tomorrow.2',
       params: {
         adj: { key: bandKey(band, variant === 2) },
-        min: roundTemp(min),
-        max: roundTemp(max),
+        min: measure(min, 'temp'),
+        max: measure(max, 'temp'),
       },
       weatherCode,
     };
@@ -157,8 +164,8 @@ export function headlineRule(ctx: InsightContext): Insight | null {
       weekday: { weekday: ctx.dayIso },
       date: { date: ctx.dayIso },
       adj: { key: bandKey(band, false) },
-      min: roundTemp(min),
-      max: roundTemp(max),
+      min: measure(min, 'temp'),
+      max: measure(max, 'temp'),
     },
     weatherCode,
   };
@@ -199,7 +206,7 @@ export const snowRule: InsightRule = (ctx): Insight | null => {
     const sum = ctx.day.snowfallSum ?? 0;
     // Ohne passende Stunden, aber mit Tagessumme (nur für andere Tage sinnvoll)
     if (ctx.frame !== 'today' && sum > 0) {
-      return { ...base, key: 'insight.snow.day', params: { cm: snowAmount(sum) } };
+      return { ...base, key: 'insight.snow.day', params: { cm: measure(snowAmount(sum), 'cm') } };
     }
     return null;
   }
@@ -210,12 +217,12 @@ export const snowRule: InsightRule = (ctx): Insight | null => {
     return { ...base, key: 'insight.snow.flakes', params: { time: hourLabel(first.time) } };
   }
   if (ctx.frame === 'today' && isCurrentHour(ctx, first)) {
-    return { ...base, key: 'insight.snow.now', params: { cm: snowAmount(total) } };
+    return { ...base, key: 'insight.snow.now', params: { cm: measure(snowAmount(total), 'cm') } };
   }
   return {
     ...base,
     key: 'insight.snow.from',
-    params: { time: hourLabel(first.time), cm: snowAmount(total) },
+    params: { time: hourLabel(first.time), cm: measure(snowAmount(total), 'cm') },
   };
 };
 
@@ -262,7 +269,7 @@ export const frostRule: InsightRule = (ctx): Insight | null => {
     return {
       ...base,
       key: roads ? 'insight.frostNight.roads' : 'insight.frostNight',
-      params: { min: roundTemp(Math.min(...temps)) },
+      params: { min: measure(Math.min(...temps), 'temp') },
       score: roads ? scores.frost : scores.frostNight,
       mandatory: roads,
     };
@@ -290,7 +297,7 @@ export const frostRule: InsightRule = (ctx): Insight | null => {
   return {
     ...base,
     key: hourOf(first.time) < 12 ? 'insight.frost.morning' : 'insight.frost.evening',
-    params: { temp: roundTemp(coldest) },
+    params: { temp: measure(coldest, 'temp') },
     score: scores.frost,
     mandatory: true,
   };
@@ -425,7 +432,7 @@ export const windRule: InsightRule = (ctx): Insight | null => {
     return null;
   }
   const ratio = (Math.min(gusts, maxScoreAt) - minGusts) / (maxScoreAt - minGusts);
-  const params: Record<string, number | string> = { gusts: Math.round(gusts) };
+  const params: Record<string, InsightParam> = { gusts: measure(gusts, 'speed') };
   const storm = gusts >= stormGusts;
   // Uhrzeit nur nennen, wenn die Stundenwerte die Böen auch wirklich zeigen
   const withTime = peak?.windGusts10m !== undefined && peak.windGusts10m >= minGusts;
@@ -469,6 +476,45 @@ export const uvRule: InsightRule = (ctx): Insight | null => {
   };
 };
 
+export const airQualityRule: InsightRule = (ctx): Insight | null => {
+  const { poor, veryPoor } = INSIGHT_CONFIG.airQuality;
+  let peak: { time: string; aqi: number } | null = null;
+  for (const hour of ctx.airQualityHours ?? []) {
+    if (hour.europeanAqi !== null && (!peak || hour.europeanAqi > peak.aqi)) {
+      peak = { time: hour.time, aqi: hour.europeanAqi };
+    }
+  }
+  if (!peak || peak.aqi < poor) {
+    return null;
+  }
+  const veryBad = peak.aqi >= veryPoor;
+  return {
+    id: 'airQuality',
+    key: veryBad ? 'insight.airQuality.veryPoor' : 'insight.airQuality.poor',
+    params: { time: hourLabel(peak.time) },
+    icon: 'masks',
+    score: veryBad ? scores.airQualityVeryPoor : scores.airQualityPoor,
+    kind: 'fact',
+    caution: veryBad,
+  };
+};
+
+// Nur ein Hinweis auf die Warnungskarte, die Details stehen dort
+export const pollenRule: InsightRule = (ctx): Insight | null => {
+  const types = ctx.pollenAlertTypes;
+  if (types.length === 0) {
+    return null;
+  }
+  const base = { id: 'pollen', icon: 'local_florist', score: scores.pollen, kind: 'fact' as const };
+  return types.length === 1
+    ? {
+        ...base,
+        key: 'insight.pollen.one',
+        params: { type: { key: POLLEN_NAME_KEY[types[0]] } },
+      }
+    : { ...base, key: 'insight.pollen.many', params: { count: types.length } };
+};
+
 export const swingRule: InsightRule = (ctx): Insight | null => {
   const { temperatureMax: max, temperatureMin: min } = ctx.day;
   if (max === undefined || min === undefined || max - min < INSIGHT_CONFIG.swing.minDifference) {
@@ -506,7 +552,7 @@ export const yesterdayRule: InsightRule = (ctx): Insight | null => {
   return {
     id: 'yesterday',
     key: delta > 0 ? 'insight.yesterday.warmer' : 'insight.yesterday.colder',
-    params: { delta: Math.abs(delta) },
+    params: { delta: measure(Math.abs(delta), 'tempDelta') },
     icon: 'history',
     score: scores.yesterday,
     kind: 'fact',
@@ -526,8 +572,8 @@ export const tomorrowPreviewRule: InsightRule = (ctx): Insight | null => {
     key: 'insight.tomorrowPreview',
     params: {
       condition: { key: weatherCodeKey(next.weatherCode) },
-      min: roundTemp(next.temperatureMin),
-      max: roundTemp(next.temperatureMax),
+      min: measure(next.temperatureMin, 'temp'),
+      max: measure(next.temperatureMax, 'temp'),
     },
     icon: 'event',
     score: scores.tomorrowPreview,
@@ -558,6 +604,8 @@ export const FACT_RULES: InsightRule[] = [
   rainRule,
   windRule,
   uvRule,
+  airQualityRule,
+  pollenRule,
   swingRule,
   yesterdayRule,
   tomorrowPreviewRule,

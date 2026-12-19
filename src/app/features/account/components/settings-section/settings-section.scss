@@ -1,0 +1,138 @@
+:host {
+  display: block;
+}
+
+.section-title {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--color-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin: 0 0 1rem;
+}
+
+.settings-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.segmented {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  padding: 0.25rem;
+  background: rgba(255, 255, 255, 0.07);
+  border-radius: 0.6rem;
+}
+
+.segmented-option {
+  flex: 1;
+  min-width: max-content;
+  padding: 0.45rem 0.85rem;
+  border: none;
+  border-radius: 0.45rem;
+  background: none;
+  color: var(--color-text-muted);
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition:
+    background 150ms,
+    color 150ms;
+
+  &:hover {
+    color: var(--color-text-main);
+  }
+
+  &--active {
+    background: rgba(255, 255, 255, 0.16);
+    color: var(--color-text-main);
+    font-weight: 500;
+  }
+}
+
+.selection-note {
+  margin: 0.15rem 0 0;
+  color: var(--color-text-muted);
+  font-size: 0.85rem;
+  line-height: 1.45;
+}
+
+.selection-note-body {
+  display: block;
+  animation: note-in 220ms ease-out;
+}
+
+@keyframes note-in {
+  from {
+    opacity: 0;
+    transform: translateY(-0.25rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .selection-note-body {
+    animation: none;
+  }
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.35rem 0.8rem;
+  border: 1px solid var(--color-box-border);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+  cursor: pointer;
+  transition:
+    background 150ms,
+    color 150ms,
+    border-color 150ms;
+
+  .material-symbols-outlined {
+    font-size: 1rem;
+  }
+
+  &:hover {
+    color: var(--color-text-main);
+  }
+
+  &--active {
+    background: rgba(255, 255, 255, 0.16);
+    border-color: rgba(255, 255, 255, 0.35);
+    color: var(--color-text-main);
+    font-weight: 500;
+  }
+}
+
+.consent {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  margin-top: 0.85rem;
+  cursor: pointer;
+
+  input {
+    margin-top: 0.2rem;
+    flex-shrink: 0;
+  }
+}
+
+.consent-title {
+  display: block;
+  font-weight: 500;
+}
+
+.consent-text {
+  display: block;
+  color: var(--color-text-muted);
+  font-size: 0.85rem;
+}

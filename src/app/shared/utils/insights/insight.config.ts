@@ -36,6 +36,9 @@ export const INSIGHT_CONFIG = {
     windMax: 85,
     uvBase: 45,
     uvMax: 70,
+    airQualityPoor: 65,
+    airQualityVeryPoor: 88,
+    pollen: 80,
     yesterday: 40,
     dry: 35,
     localTime: 30,
@@ -86,6 +89,11 @@ export const INSIGHT_CONFIG = {
   },
   swing: {
     minDifference: 12,
+  },
+  /** Europäischer Luftqualitätsindex (EAQI), Bänder der EEA: ab 60 schlecht, ab 80 sehr schlecht */
+  airQuality: {
+    poor: 60,
+    veryPoor: 80,
   },
   yesterday: {
     fromHour: 5,

@@ -170,3 +170,50 @@ p {
     color: var(--color-text-main);
   }
 }
+
+// Persönliche Pollenwarnungen, klar getrennt von den amtlichen Warnungen
+.pollen-block {
+  margin-bottom: 0.75rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--color-box-border);
+}
+
+.block-heading {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0 0 0.25rem;
+  color: var(--color-text-muted);
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+
+  .material-symbols-outlined {
+    font-size: 1rem;
+  }
+}
+
+.pollen-note {
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+}
+
+.pollen-days {
+  margin: 0 0 0.5rem;
+  padding: 0;
+  list-style: none;
+  font-size: 0.875rem;
+
+  li {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    max-width: 16rem;
+  }
+}
+
+.warnings-empty--compact .warnings-empty-title {
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+}

@@ -57,6 +57,8 @@
             [forecast]="forecast"
             [dayIso]="selectedDayIso()"
             [warnings]="knownWarnings()"
+            [airQuality]="airQualityHours()"
+            [pollenAlertDays]="pollenAlertDays()"
           />
         } @else {
           <p class="placeholder-text">{{ i18n.t('weather.noInfo') }}</p>
@@ -72,13 +74,16 @@
           [response]="warningsResponse()"
           [loading]="warningsResource.isLoading()"
           [failed]="!!warningsResource.error()"
+          [pollenAlerts]="pollenAlerts()"
+          [pollenNoData]="pollenNoData()"
+          [pollenTodayIso]="pollenTodayIso()"
         />
       </app-weather-card>
     </div>
   </section>
 
   <section class="right-column">
-    <p class="temperature">{{ rightTemperature() | metricValue: 'celsius' }}</p>
+    <p class="temperature">{{ rightTemperature() | metricValue: 'celsius' : units() }}</p>
     <h1 class="place-name">{{ placeName() }}</h1>
     <p class="lat-lon">
       {{ i18n.t('weather.lat') }}: {{ location().lat }}&nbsp;&nbsp;&nbsp;&nbsp;{{
@@ -91,15 +96,16 @@
       <ul class="current-summary">
         <li [attr.title]="i18n.t('hint.feelsLike')">
           <span class="material-symbols-outlined">thermostat</span>
-          {{ i18n.t('weather.feelsLike') }} {{ summary.feelsLike | metricValue: 'celsius' }}
+          {{ i18n.t('weather.feelsLike') }}
+          {{ summary.feelsLike | metricValue: 'celsius' : units() }}
         </li>
         <li [attr.title]="i18n.t('hint.humidity')">
           <span class="material-symbols-outlined">humidity_percentage</span>
-          {{ summary.humidity | metricValue: 'percent' }}
+          {{ summary.humidity | metricValue: 'percent' : units() }}
         </li>
         <li [attr.title]="i18n.t('hint.windCurrent')">
           <span class="material-symbols-outlined">air</span>
-          {{ summary.wind | metricValue: 'text' }}
+          {{ summary.wind | metricValue: 'text' : units() }}
         </li>
       </ul>
     }

@@ -1,6 +1,8 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
 import { DailyWeather } from '../../../core/models/weather.models';
 import { I18nService, TranslationKey } from '../../../core/services/i18n.service';
+import { SettingsService } from '../../../core/services/settings.service';
+import { formatMetric } from '../../utils/units.util';
 import { MetricValuePipe } from '../../pipes/metric-value.pipe';
 import { WeatherIconUrlPipe } from '../../pipes/weather-icon-url.pipe';
 import { compassKey, weatherCodeKey } from '../../utils/weather-code.util';
@@ -17,6 +19,7 @@ export class DailyOverview {
   readonly day = input.required<DailyWeather>();
 
   protected readonly i18n = inject(I18nService);
+  protected readonly units = inject(SettingsService).unitSystem;
 
   // Bleibt beim Tageswechsel offen, wer Details will, will sie meist für alle Tage
   protected readonly expanded = signal(false);
@@ -31,7 +34,7 @@ export class DailyOverview {
     const wind =
       day.windSpeedMax === undefined
         ? undefined
-        : `${Math.round(day.windSpeedMax)} km/h` +
+        : formatMetric(day.windSpeedMax, 'kmh', this.units()) +
           (day.windDirectionDominant === undefined
             ? ''
             : ` ${t(compassKey(day.windDirectionDominant))}`);

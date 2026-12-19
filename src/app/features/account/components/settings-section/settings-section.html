@@ -1,0 +1,100 @@
+<h2 class="section-title">{{ i18n.t('account.sectionSettings') }}</h2>
+<div class="settings-list">
+  <app-setting-row
+    [label]="i18n.t('account.settings.units')"
+    [stacked]="true"
+  >
+    <div class="segmented" role="radiogroup" [attr.aria-label]="i18n.t('account.settings.units')">
+      @for (option of unitSystemOptions; track option.value) {
+        <button
+          type="button"
+          role="radio"
+          class="segmented-option"
+          [class.segmented-option--active]="unitSystem() === option.value"
+          [attr.aria-checked]="unitSystem() === option.value"
+          (click)="onUnitSystemChange(option.value)"
+        >
+          {{ i18n.t(option.label) }}
+        </button>
+      }
+    </div>
+    <ng-container
+      [ngTemplateOutlet]="selectionNote"
+      [ngTemplateOutletContext]="{ $implicit: selectedUnitSystem() }"
+    />
+  </app-setting-row>
+
+  <app-setting-row
+    [label]="i18n.t('account.settings.pollen')"
+    [hint]="i18n.t('account.settings.pollenHint')"
+    [stacked]="true"
+  >
+    <div class="chips" role="group" [attr.aria-label]="i18n.t('account.settings.pollen')">
+      @for (option of pollenOptions; track option.value) {
+        <button
+          type="button"
+          class="chip"
+          [class.chip--active]="isPollenSelected(option.value)"
+          [attr.aria-pressed]="isPollenSelected(option.value)"
+          (click)="onTogglePollen(option.value)"
+        >
+          @if (isPollenSelected(option.value)) {
+            <span class="material-symbols-outlined" aria-hidden="true">check</span>
+          }
+          {{ i18n.t(option.label) }}
+        </button>
+      }
+    </div>
+    @if (isLoggedIn()) {
+      <label class="consent">
+        <input
+          type="checkbox"
+          [checked]="pollenSyncChecked()"
+          [disabled]="pollenSyncBusy()"
+          (change)="onPollenSyncChange($any($event.target).checked)"
+        />
+        <span>
+          <span class="consent-title">{{ i18n.t('account.settings.pollenSync') }}</span>
+          <span class="consent-text">{{ i18n.t('account.settings.pollenSyncConsent') }}</span>
+        </span>
+      </label>
+    }
+  </app-setting-row>
+
+  <app-setting-row
+    [label]="i18n.t('account.settings.nearbySource')"
+    [stacked]="true"
+  >
+    <div
+      class="segmented"
+      role="radiogroup"
+      [attr.aria-label]="i18n.t('account.settings.nearbySource')"
+    >
+      @for (option of nearbySourceOptions; track option.value) {
+        <button
+          type="button"
+          role="radio"
+          class="segmented-option"
+          [class.segmented-option--active]="nearbySource() === option.value"
+          [attr.aria-checked]="nearbySource() === option.value"
+          (click)="onNearbySourceChange(option.value)"
+        >
+          {{ i18n.t(option.label) }}
+        </button>
+      }
+    </div>
+    <ng-container
+      [ngTemplateOutlet]="selectionNote"
+      [ngTemplateOutletContext]="{ $implicit: selectedNearbySource() }"
+    />
+  </app-setting-row>
+</div>
+
+<!-- Beschreibt nur die aktuelle Auswahl. Der innere Block wird pro Auswahl neu erzeugt, damit er einblendet -->
+<ng-template #selectionNote let-option>
+  <p class="selection-note" aria-live="polite">
+    @for (current of [option]; track current.value) {
+      <span class="selection-note-body">{{ i18n.t(current.note) }}</span>
+    }
+  </p>
+</ng-template>

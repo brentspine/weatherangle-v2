@@ -1,6 +1,8 @@
+import { AirQualityHour, PollenType } from '../../../core/models/air-quality.models';
 import { WeatherWarning } from '../../../core/models/warning.models';
 import { DailyWeather, Forecast, HourlyWeather } from '../../../core/models/weather.models';
 import { TranslationKey } from '../../../core/services/i18n.service';
+import { MeasureUnit } from '../units.util';
 
 export type DayFrame = 'today' | 'tomorrow' | 'later';
 
@@ -11,6 +13,7 @@ export type InsightKind = 'headline' | 'fact' | 'filler' | 'funfact';
  * - key: wird selbst übersetzt (z.B. Begrüßung, Wettercode)
  * - weekday/date: ISO Datum "YYYY-MM-DD", wird passend zur Sprache formatiert
  * - minutes: Dauer, wird zu "2 h 13 min"
+ * - measure: metrischer Messwert, wird je nach Einheitensystem umgerechnet und mit Einheit ausgegeben
  */
 export type InsightParam =
   | string
@@ -18,7 +21,8 @@ export type InsightParam =
   | { key: TranslationKey }
   | { weekday: string }
   | { date: string }
-  | { minutes: number };
+  | { minutes: number }
+  | { measure: number; unit: MeasureUnit };
 
 export interface Insight {
   id: string;
@@ -44,6 +48,10 @@ export interface InsightInput {
   browserOffsetMinutes: number;
   /** null, wenn Warnungen nicht verfügbar sind */
   warnings: WeatherWarning[] | null;
+  /** Stündliche Luftqualität (Ortszeit), null solange sie lädt oder fehlt */
+  airQuality?: readonly AirQualityHour[] | null;
+  /** Pollenarten des Nutzers mit Warnung, je Tag (nur Typen, Details stehen in der Warnungskarte) */
+  pollenAlertDays?: readonly { type: PollenType; days: readonly string[] }[];
 }
 
 export interface InsightContext {
@@ -71,6 +79,10 @@ export interface InsightContext {
   browserOffsetMinutes: number;
   /** Warnungen, die den gewählten Tag betreffen, null wenn unbekannt */
   dayWarnings: WeatherWarning[] | null;
+  /** Luftqualität des Tages, heute erst ab der aktuellen Stunde. null ohne Daten */
+  airQualityHours: AirQualityHour[] | null;
+  /** Pollenarten des Nutzers mit Warnung an diesem Tag */
+  pollenAlertTypes: PollenType[];
   seed: string;
 }
 

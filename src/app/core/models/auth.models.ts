@@ -1,3 +1,5 @@
+import { PollenType } from './air-quality.models';
+
 export interface RegisterEmailRequest {
   email: string;
 }
@@ -37,12 +39,19 @@ export interface Place {
   lon: number;
 }
 
+// Nur gesetzt, wenn der Nutzer der Synchronisierung seiner Pollenarten zugestimmt hat
+export interface PollenSync {
+  consentAt: string;
+  types: PollenType[];
+}
+
 export interface CurrentUser {
   id: string;
   username: string;
   email: string;
   startLocation: Place | null;
   favourites: Place[];
+  pollenSync: PollenSync | null;
 }
 
 export interface PasswordResetInitiateRequest {

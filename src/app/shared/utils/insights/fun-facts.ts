@@ -3,6 +3,7 @@ import { INSIGHT_CONFIG } from './insight.config';
 import { DayFrame, Insight, InsightContext, InsightParam } from './insight.models';
 import { dateOf, dayStartUtcMs, hourOf, minuteOfDay } from './insight-time';
 import { seededWeightedPick } from './seeded-random';
+import { measure } from './insight-rules';
 
 export interface FunFact {
   id: string;
@@ -146,7 +147,7 @@ const windChill: FunFactRule = (ctx) => {
   return {
     id: 'windChill',
     key: 'insight.fun.windChill',
-    params: { feels: Math.round(feels) || 0 },
+    params: { feels: measure(feels, 'temp') },
     weight: 1,
   };
 };
@@ -160,7 +161,7 @@ const snowCover: FunFactRule = (ctx) => {
   return {
     id: 'snowCover',
     key: 'insight.fun.snowCover',
-    params: { cm: Math.round(depth * 100) },
+    params: { cm: measure(Math.round(depth * 100), 'cm') },
     weight: 2,
   };
 };
@@ -189,7 +190,7 @@ const pressureDrop: FunFactRule = (ctx) => {
   return {
     id: 'pressure',
     key: 'insight.fun.pressureDrop',
-    params: { hpa: Math.round(biggest) },
+    params: { hpa: measure(biggest, 'pressure') },
     weight: 2,
   };
 };

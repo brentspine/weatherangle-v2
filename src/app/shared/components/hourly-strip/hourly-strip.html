@@ -39,20 +39,20 @@
           alt=""
           draggable="false"
         />
-        <span class="hour-temp" [attr.title]="i18n.t('hint.temperature')">{{ card.hour.temperature | metricValue: 'celsius' }}</span>
+        <span class="hour-temp" [attr.title]="i18n.t('hint.temperature')">{{ card.hour.temperature | metricValue: 'celsius' : units() }}</span>
         <span
           class="hour-precip"
           [class.empty]="!card.hour.precipitationProbability"
           [attr.title]="i18n.t('hint.precipitationProbability')"
         >
           <span class="material-symbols-outlined">water_drop</span>
-          {{ card.hour.precipitationProbability | metricValue: 'percent' }}
+          {{ card.hour.precipitationProbability | metricValue: 'percent' : units() }}
         </span>
         <span class="hour-wind" [attr.title]="i18n.t('hint.windSpeed')">
           @if (card.windRotation !== null) {
             <span class="material-symbols-outlined wind-arrow" [style.transform]="'rotate(' + card.windRotation + 'deg)'">arrow_upward</span>
           }
-          {{ card.hour.windSpeed10m | metricValue: 'index' }}<small>km/h</small>
+          {{ card.windSpeed }}<small>{{ speedUnit() }}</small>
         </span>
       </button>
     }

@@ -2,7 +2,8 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
-import { Place } from '../models/auth.models';
+import { PollenType } from '../models/air-quality.models';
+import { Place, PollenSync } from '../models/auth.models';
 
 @Injectable({
   providedIn: 'root',
@@ -25,5 +26,15 @@ export class UserApiService {
 
   removeFavourite(place: Place): Observable<void> {
     return this.http.post<void>(`${this.baseUrl}/favourites/remove`, place);
+  }
+
+  // consent muss beim ersten Speichern true sein, sonst antwortet das Backend mit 409
+  savePollenAlerts(types: PollenType[], consent: boolean): Observable<PollenSync> {
+    return this.http.put<PollenSync>(`${this.baseUrl}/pollen-alerts`, { types, consent });
+  }
+
+  // Widerruf: das Backend löscht Pollenarten und Einwilligung
+  disablePollenSync(): Observable<void> {
+    return this.http.delete<void>(`${this.baseUrl}/pollen-alerts`);
   }
 }

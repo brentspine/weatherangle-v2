@@ -1,3 +1,58 @@
+@if (hasPersonal()) {
+  <section class="pollen-block" [attr.aria-label]="i18n.t('pollen.blockTitle')">
+    <h3 class="block-heading">
+      <span class="material-symbols-outlined" aria-hidden="true">local_florist</span>
+      {{ i18n.t('pollen.blockTitle') }}
+    </h3>
+    @if (pollenViews().length > 0) {
+      <ul class="warnings-list">
+        @for (alert of pollenViews(); track alert.id) {
+          <li>
+            <details class="warning" [attr.data-severity]="alert.severity">
+              <summary class="warning-summary">
+                <span class="warning-heading">
+                  <span class="warning-title">{{ alert.title }}</span>
+                  <span class="warning-severity">{{ alert.levelLabel }}</span>
+                </span>
+                <span class="warning-period">
+                  <span class="material-symbols-outlined">calendar_today</span>
+                  {{ alert.period }}
+                </span>
+                <span class="material-symbols-outlined warning-chevron" aria-hidden="true"
+                  >expand_more</span
+                >
+              </summary>
+              <div class="warning-body">
+                <ul class="pollen-days">
+                  @for (day of alert.days; track day.label) {
+                    <li>
+                      <span>{{ day.label }}</span
+                      ><span>{{ day.level }}</span>
+                    </li>
+                  }
+                </ul>
+                <p class="warning-description">{{ i18n.t('pollen.explanation') }}</p>
+                <p class="warning-source">
+                  {{ i18n.t('warnings.source') }}:
+                  <a
+                    href="https://open-meteo.com/en/docs/air-quality-api"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    >Open-Meteo / CAMS</a
+                  >
+                </p>
+              </div>
+            </details>
+          </li>
+        }
+      </ul>
+    } @else if (pollenNoData()) {
+      <p class="pollen-note">{{ i18n.t('pollen.noData') }}</p>
+    }
+  </section>
+  <h3 class="block-heading block-heading--official">{{ i18n.t('warnings.official') }}</h3>
+}
+
 @switch (state()) {
   @case ('loading') {
     <p class="warnings-loading" aria-live="polite">{{ i18n.t('warnings.loading') }}</p>
@@ -69,7 +124,7 @@
   }
   @default {
     @if (emptyView(); as view) {
-      <div class="warnings-empty">
+      <div class="warnings-empty" [class.warnings-empty--compact]="hasPersonal()">
         <p class="warnings-empty-title">{{ view.message }}</p>
       </div>
     }

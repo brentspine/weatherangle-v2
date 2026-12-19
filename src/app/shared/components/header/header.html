@@ -32,10 +32,20 @@
       }
     </div>
 
+    <a
+      routerLink="/account"
+      class="settings-link"
+      [attr.aria-label]="i18n.t('header.settings')"
+      [attr.title]="i18n.t('header.settings')"
+    >
+      <span class="material-symbols-outlined" aria-hidden="true">settings</span>
+    </a>
 
     @if (isAuthenticated()) {
       <div class="account-menu">
-        <button type="button" class="account-btn" (click)="toggleMenu()">{{ i18n.t('header.account') }}</button>
+        <button type="button" class="account-btn" (click)="toggleMenu()">
+          {{ i18n.t('header.account') }}
+        </button>
 
         @if (menuOpen()) {
           <div class="account-dropdown">

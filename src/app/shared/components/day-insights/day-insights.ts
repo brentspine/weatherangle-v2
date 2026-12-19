@@ -1,12 +1,15 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { interval, map } from 'rxjs';
+import { AirQualityHour, PollenType } from '../../../core/models/air-quality.models';
 import { WeatherWarning } from '../../../core/models/warning.models';
 import { Forecast } from '../../../core/models/weather.models';
 import { I18nService } from '../../../core/services/i18n.service';
+import { SettingsService } from '../../../core/services/settings.service';
 import { WeatherIconUrlPipe } from '../../pipes/weather-icon-url.pipe';
 import { Insight, InsightParam } from '../../utils/insights/insight.models';
 import { buildInsights } from '../../utils/insights/insight-selector';
+import { formatMeasure } from '../../utils/units.util';
 
 interface InsightView {
   id: string;
@@ -35,8 +38,13 @@ export class DayInsights {
   readonly dayIso = input.required<string>();
   /** null, solange Warnungen laden oder nicht verfügbar sind */
   readonly warnings = input<WeatherWarning[] | null>(null);
+  /** Stündliche Luftqualität, null solange sie lädt oder fehlt */
+  readonly airQuality = input<readonly AirQualityHour[] | null>(null);
+  /** Pollenarten des Nutzers mit Warnung und ihre Tage */
+  readonly pollenAlertDays = input<readonly { type: PollenType; days: readonly string[] }[]>([]);
 
   protected readonly i18n = inject(I18nService);
+  private readonly units = inject(SettingsService).unitSystem;
 
   // Minütlich neu rechnen, damit Begrüßung und "Sonnenuntergang in" aktuell bleiben
   private readonly now = toSignal(interval(60_000).pipe(map(() => Date.now())), {
@@ -51,6 +59,8 @@ export class DayInsights {
       nowMs,
       browserOffsetMinutes: -new Date(nowMs).getTimezoneOffset(),
       warnings: this.warnings(),
+      airQuality: this.airQuality(),
+      pollenAlertDays: this.pollenAlertDays(),
     });
   });
 
@@ -115,6 +125,11 @@ export class DayInsights {
     }
     if ('date' in value) {
       return this.dateFormat().format(new Date(`${value.date}T12:00Z`));
+    }
+    if ('measure' in value) {
+      return formatMeasure(value.measure, value.unit, this.units(), (n) =>
+        this.numberFormat().format(n),
+      );
     }
     const h = Math.floor(value.minutes / 60);
     const m = Math.round(value.minutes % 60);

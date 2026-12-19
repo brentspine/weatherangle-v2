@@ -3,7 +3,7 @@
     <div class="metric-row" [attr.title]="metric.hint">
       <span class="material-symbols-outlined metric-icon">{{ metric.icon }}</span>
       <div class="metric-text">
-        <span class="metric-value">{{ metric.value | metricValue: metric.unit }}</span>
+        <span class="metric-value">{{ metric.value | metricValue: metric.unit : units() }}</span>
         <span class="metric-label">{{ metric.label }}</span>
       </div>
     </div>

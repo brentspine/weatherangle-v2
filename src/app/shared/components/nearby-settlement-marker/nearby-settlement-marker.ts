@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, linkedSignal, output } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { NearbySettlement } from '../../../core/models/overpass.models';
+import { SettingsService } from '../../../core/services/settings.service';
 import { WeatherService } from '../../../core/services/weather.service';
 import { MetricValuePipe } from '../../pipes/metric-value.pipe';
 import { WeatherIconUrlPipe } from '../../pipes/weather-icon-url.pipe';
@@ -21,6 +22,7 @@ export class NearbySettlementMarker {
   readonly activated = output<void>();
 
   private readonly weatherService = inject(WeatherService);
+  protected readonly units = inject(SettingsService).unitSystem;
 
   protected readonly expanded = linkedSignal(() => this.initiallyExpanded());
 

@@ -2,82 +2,32 @@
 
 <main class="account-page">
   <div class="account-content">
-    <h1 class="welcome-header">{{ i18n.t('account.welcome') }}, {{ currentUser()?.username }}</h1>
+    @if (currentUser()) {
+      <h1 class="welcome-header">{{ i18n.t('account.welcome') }}, {{ currentUser()?.username }}</h1>
 
-    <section class="account-section">
-      <h2 class="section-title">{{ i18n.t('account.sectionProfile') }}</h2>
-      <div class="info-rows">
-        <div class="info-row">
-          <span class="info-label">{{ i18n.t('account.username') }}</span>
-          <span class="info-value">{{ currentUser()?.username }}</span>
+      <section class="account-section">
+        <h2 class="section-title">{{ i18n.t('account.sectionProfile') }}</h2>
+        <div class="info-rows">
+          <div class="info-row">
+            <span class="info-label">{{ i18n.t('account.username') }}</span>
+            <span class="info-value">{{ currentUser()?.username }}</span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">{{ i18n.t('account.email') }}</span>
+            <span class="info-value">{{ currentUser()?.email }}</span>
+          </div>
         </div>
-        <div class="info-row">
-          <span class="info-label">{{ i18n.t('account.email') }}</span>
-          <span class="info-value">{{ currentUser()?.email }}</span>
-        </div>
-      </div>
-    </section>
+      </section>
 
-    <section class="account-section">
-      <app-security-panel />
-    </section>
+      <section class="account-section">
+        <app-security-panel />
+      </section>
 
-    <section class="account-section">
-      <h2 class="section-title">{{ i18n.t('account.sectionFavourites') }}</h2>
+      <section class="account-section">
+        <h2 class="section-title">{{ i18n.t('account.sectionFavourites') }}</h2>
 
-      @if (!displayedSavedPlaces().length) {
-        <p class="section-empty">{{ i18n.t('account.noFavourites') }}</p>
-        <p class="suggestions-title">{{ i18n.t('account.suggestionsTitle') }}</p>
-        <ul class="favourites-list">
-          @for (place of suggestedPlaces(); track favouriteKey(place)) {
-            <li class="favourite-item">
-              <a
-                class="favourite-name"
-                [routerLink]="['/places', '@' + place.lat + ',' + place.lon]"
-              >{{ favouriteName(place) }}</a>
-              <app-icon-toggle-button
-                icon="star"
-                [active]="isStartPage(place)"
-                [ariaLabel]="i18n.t('weather.setStartPage')"
-                (toggled)="onToggleStar(place, $event)"
-              />
-              <app-icon-toggle-button
-                icon="favorite"
-                [active]="isFavouritePlace(place)"
-                [ariaLabel]="i18n.t('weather.setFavorite')"
-                (toggled)="onToggleFavourite(place, $event)"
-              />
-            </li>
-          }
-        </ul>
-        <p class="suggestions-action">
-          <button type="button" (click)="onRefreshSuggestions()">{{ i18n.t('account.refreshSuggestions') }}</button>
-        </p>
-      } @else {
-        <ul class="favourites-list">
-          @for (place of displayedSavedPlaces(); track favouriteKey(place)) {
-            <li class="favourite-item">
-              <a
-                class="favourite-name"
-                [routerLink]="['/places', '@' + place.lat + ',' + place.lon]"
-              >{{ favouriteName(place) }}</a>
-              <app-icon-toggle-button
-                icon="star"
-                [active]="isStartPage(place)"
-                [ariaLabel]="i18n.t('weather.setStartPage')"
-                (toggled)="onToggleStar(place, $event)"
-              />
-              <app-icon-toggle-button
-                icon="favorite"
-                [active]="isFavouritePlace(place)"
-                [ariaLabel]="i18n.t('weather.setFavorite')"
-                (toggled)="onToggleFavourite(place, $event)"
-              />
-            </li>
-          }
-        </ul>
-
-        @if (showSuggestions()) {
+        @if (!displayedSavedPlaces().length) {
+          <p class="section-empty">{{ i18n.t('account.noFavourites') }}</p>
           <p class="suggestions-title">{{ i18n.t('account.suggestionsTitle') }}</p>
           <ul class="favourites-list">
             @for (place of suggestedPlaces(); track favouriteKey(place)) {
@@ -85,7 +35,8 @@
                 <a
                   class="favourite-name"
                   [routerLink]="['/places', '@' + place.lat + ',' + place.lon]"
-                >{{ favouriteName(place) }}</a>
+                  >{{ favouriteName(place) }}</a
+                >
                 <app-icon-toggle-button
                   icon="star"
                   [active]="isStartPage(place)"
@@ -101,48 +52,105 @@
               </li>
             }
           </ul>
-        }
-
-        <p class="suggestions-action">
-          <button type="button" (click)="onToggleSuggestions()">
-            {{ showSuggestions() ? i18n.t('account.refreshSuggestions') : i18n.t('account.showSuggestions') }}
-          </button>
-        </p>
-      }
-    </section>
-
-    <section class="account-section">
-      <h2 class="section-title">{{ i18n.t('account.sectionSettings') }}</h2>
-      <div class="settings-list">
-        <app-setting-row
-          [label]="i18n.t('account.settings.nearbySource')"
-          [hint]="i18n.t('account.settings.nearbySourceHint')"
-          [stacked]="true"
-        >
-          <div
-            class="segmented"
-            role="radiogroup"
-            [attr.aria-label]="i18n.t('account.settings.nearbySource')"
-          >
-            @for (option of nearbySourceOptions; track option.value) {
-              <button
-                type="button"
-                role="radio"
-                class="segmented-option"
-                [class.segmented-option--active]="nearbySource() === option.value"
-                [attr.aria-checked]="nearbySource() === option.value"
-                (click)="onNearbySourceChange(option.value)"
-              >{{ i18n.t(option.label) }}</button>
+          <p class="suggestions-action">
+            <button type="button" (click)="onRefreshSuggestions()">
+              {{ i18n.t('account.refreshSuggestions') }}
+            </button>
+          </p>
+        } @else {
+          <ul class="favourites-list">
+            @for (place of displayedSavedPlaces(); track favouriteKey(place)) {
+              <li class="favourite-item">
+                <a
+                  class="favourite-name"
+                  [routerLink]="['/places', '@' + place.lat + ',' + place.lon]"
+                  >{{ favouriteName(place) }}</a
+                >
+                <app-icon-toggle-button
+                  icon="star"
+                  [active]="isStartPage(place)"
+                  [ariaLabel]="i18n.t('weather.setStartPage')"
+                  (toggled)="onToggleStar(place, $event)"
+                />
+                <app-icon-toggle-button
+                  icon="favorite"
+                  [active]="isFavouritePlace(place)"
+                  [ariaLabel]="i18n.t('weather.setFavorite')"
+                  (toggled)="onToggleFavourite(place, $event)"
+                />
+              </li>
             }
-          </div>
-        </app-setting-row>
-      </div>
-    </section>
+          </ul>
 
-    <section class="account-section-logout">
-      <button type="button" class="btn btn-danger w-100" (click)="onLogout()">
-        {{ i18n.t('account.logout') }}
-      </button>
-    </section>
+          @if (showSuggestions()) {
+            <p class="suggestions-title">{{ i18n.t('account.suggestionsTitle') }}</p>
+            <ul class="favourites-list">
+              @for (place of suggestedPlaces(); track favouriteKey(place)) {
+                <li class="favourite-item">
+                  <a
+                    class="favourite-name"
+                    [routerLink]="['/places', '@' + place.lat + ',' + place.lon]"
+                    >{{ favouriteName(place) }}</a
+                  >
+                  <app-icon-toggle-button
+                    icon="star"
+                    [active]="isStartPage(place)"
+                    [ariaLabel]="i18n.t('weather.setStartPage')"
+                    (toggled)="onToggleStar(place, $event)"
+                  />
+                  <app-icon-toggle-button
+                    icon="favorite"
+                    [active]="isFavouritePlace(place)"
+                    [ariaLabel]="i18n.t('weather.setFavorite')"
+                    (toggled)="onToggleFavourite(place, $event)"
+                  />
+                </li>
+              }
+            </ul>
+          }
+
+          <p class="suggestions-action">
+            <button type="button" (click)="onToggleSuggestions()">
+              {{
+                showSuggestions()
+                  ? i18n.t('account.refreshSuggestions')
+                  : i18n.t('account.showSuggestions')
+              }}
+            </button>
+          </p>
+        }
+      </section>
+
+      <section class="account-section">
+        <app-settings-section />
+      </section>
+
+      <section class="account-section-logout">
+        <button type="button" class="btn btn-danger w-100" (click)="onLogout()">
+          {{ i18n.t('account.logout') }}
+        </button>
+      </section>
+    } @else {
+      <h1 class="welcome-header">{{ i18n.t('account.guest.title') }}</h1>
+
+      <section class="account-section guest-hint">
+        <span class="material-symbols-outlined guest-hint-icon" aria-hidden="true">cloud_sync</span>
+        <div>
+          <p class="guest-hint-text">{{ i18n.t('account.guest.hint') }}</p>
+          <p class="guest-hint-actions">
+            <a routerLink="/register" class="btn btn-primary btn-sm">{{
+              i18n.t('account.guest.register')
+            }}</a>
+            <a routerLink="/login" class="btn btn-outline-light btn-sm">{{
+              i18n.t('account.guest.login')
+            }}</a>
+          </p>
+        </div>
+      </section>
+
+      <section class="account-section">
+        <app-settings-section />
+      </section>
+    }
   </div>
 </main>

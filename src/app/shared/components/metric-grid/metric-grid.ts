@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
+import { SettingsService } from '../../../core/services/settings.service';
 import { MetricUnit, MetricValuePipe } from '../../pipes/metric-value.pipe';
 
 export interface MetricItem {
@@ -19,4 +20,6 @@ export interface MetricItem {
 })
 export class MetricGrid {
   readonly metrics = input<MetricItem[]>([]);
+
+  protected readonly units = inject(SettingsService).unitSystem;
 }

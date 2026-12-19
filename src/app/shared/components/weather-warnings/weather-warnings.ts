@@ -5,6 +5,9 @@ import {
   WeatherWarning,
 } from '../../../core/models/warning.models';
 import { I18nService, TranslationKey } from '../../../core/services/i18n.service';
+import { PollenAlert, PollenLevel } from '../../utils/pollen/pollen-alerts';
+import { POLLEN_NAME_KEY } from '../../utils/pollen/pollen-names';
+import { addDays } from '../../utils/insights/insight-time';
 
 type WarningsState = 'loading' | 'unavailable' | 'notCovered' | 'empty' | 'list';
 
@@ -20,6 +23,22 @@ interface WarningView {
   sourceName: string | null;
   sourceUrl: string | null;
 }
+
+interface PollenAlertView {
+  id: string;
+  title: string;
+  severity: PollenLevel;
+  levelLabel: string;
+  period: string;
+  days: { label: string; level: string }[];
+}
+
+// Eigene Begriffe für Pollen: "mässig / stark / sehr stark" statt der Warnstufen
+const POLLEN_LEVEL_KEY: Record<PollenLevel, TranslationKey> = {
+  MINOR: 'pollen.level.minor',
+  MODERATE: 'pollen.level.moderate',
+  SEVERE: 'pollen.level.severe',
+};
 
 const SEVERITY_RANK: Record<WarningSeverity, number> = {
   EXTREME: 0,
@@ -48,6 +67,11 @@ export class WeatherWarnings {
   readonly response = input<WarningResponse | undefined>();
   readonly loading = input(false);
   readonly failed = input(false);
+  /** Persönliche Pollenwarnungen, unabhängig von den amtlichen Warnungen */
+  readonly pollenAlerts = input<readonly PollenAlert[]>([]);
+  /** Pollenarten gewählt, aber für diesen Ort gibt es keine Pollendaten */
+  readonly pollenNoData = input(false);
+  readonly pollenTodayIso = input<string | null>(null);
 
   protected readonly i18n = inject(I18nService);
 
@@ -84,6 +108,42 @@ export class WeatherWarnings {
     return region
       ? this.i18n.t('warnings.noneForRegion', { region })
       : this.i18n.t('weather.noWarnings');
+  }
+
+  protected readonly hasPersonal = computed(
+    () => this.pollenAlerts().length > 0 || this.pollenNoData(),
+  );
+
+  private readonly weekdayFormat = computed(
+    () => new Intl.DateTimeFormat(this.i18n.locale(), { weekday: 'short', timeZone: 'UTC' }),
+  );
+
+  protected readonly pollenViews = computed<PollenAlertView[]>(() =>
+    this.pollenAlerts().map((alert) => ({
+      id: `pollen-${alert.type}`,
+      title: this.i18n.t('pollen.alertTitle', { type: this.i18n.t(POLLEN_NAME_KEY[alert.type]) }),
+      severity: alert.severity,
+      levelLabel: this.i18n.t(POLLEN_LEVEL_KEY[alert.severity]),
+      period:
+        alert.firstDay === alert.lastDay
+          ? this.dayLabel(alert.firstDay)
+          : `${this.dayLabel(alert.firstDay)} ${this.i18n.t('warnings.until')} ${this.dayLabel(alert.lastDay)}`,
+      days: alert.days.map((day) => ({
+        label: this.dayLabel(day.dayIso),
+        level: this.i18n.t(POLLEN_LEVEL_KEY[day.level]),
+      })),
+    })),
+  );
+
+  private dayLabel(dayIso: string): string {
+    const today = this.pollenTodayIso();
+    if (today && dayIso === today) {
+      return this.i18n.t('pollen.today');
+    }
+    if (today && dayIso === addDays(today, 1)) {
+      return this.i18n.t('pollen.tomorrow');
+    }
+    return this.weekdayFormat().format(new Date(`${dayIso}T12:00Z`));
   }
 
   protected readonly isStale = computed(() => this.response()?.status === 'STALE');

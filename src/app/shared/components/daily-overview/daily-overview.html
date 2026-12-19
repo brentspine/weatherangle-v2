@@ -6,12 +6,12 @@
       <span class="daily-temp daily-max" [attr.title]="i18n.t('hint.temperatureMax')">
         <span class="material-symbols-outlined" aria-hidden="true">arrow_upward</span>
         <span class="visually-hidden">{{ i18n.t('hint.temperatureMax') }}</span>
-        {{ day().temperatureMax | metricValue: 'celsius' }}
+        {{ day().temperatureMax | metricValue: 'celsius' : units() }}
       </span>
       <span class="daily-temp daily-min" [attr.title]="i18n.t('hint.temperatureMin')">
         <span class="material-symbols-outlined" aria-hidden="true">arrow_downward</span>
         <span class="visually-hidden">{{ i18n.t('hint.temperatureMin') }}</span>
-        {{ day().temperatureMin | metricValue: 'celsius' }}
+        {{ day().temperatureMin | metricValue: 'celsius' : units() }}
       </span>
     </span>
   </div>

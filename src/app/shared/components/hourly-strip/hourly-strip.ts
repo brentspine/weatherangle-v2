@@ -16,9 +16,11 @@ import {
 } from '@angular/core';
 import { HourlyWeather } from '../../../core/models/weather.models';
 import { I18nService } from '../../../core/services/i18n.service';
+import { SettingsService } from '../../../core/services/settings.service';
 import { MetricValuePipe } from '../../pipes/metric-value.pipe';
 import { WeatherIconUrlPipe } from '../../pipes/weather-icon-url.pipe';
 import { hourLabel, isDaytime } from '../../utils/hourly.util';
+import { convertSpeed, speedUnitLabel } from '../../utils/units.util';
 
 // Ab dieser Mausbewegung in px gilt ein Klick als Ziehen und löst keine Auswahl aus
 const DRAG_THRESHOLD_PX = 5;
@@ -31,6 +33,7 @@ interface HourCard {
   isDay: boolean;
   isPast: boolean;
   windRotation: number | null;
+  windSpeed: number | string;
 }
 
 @Component({
@@ -50,6 +53,8 @@ export class HourlyStrip {
   readonly hourSelected = output<number | null>();
 
   protected readonly i18n = inject(I18nService);
+  protected readonly units = inject(SettingsService).unitSystem;
+  protected readonly speedUnit = computed(() => speedUnitLabel(this.units()));
 
   private readonly scroller = viewChild.required<ElementRef<HTMLElement>>('scroller');
   private readonly cardElements = viewChildren('hourCard', { read: ElementRef });
@@ -60,6 +65,7 @@ export class HourlyStrip {
 
   protected readonly cards = computed<HourCard[]>(() => {
     const current = this.currentIndex();
+    const units = this.units();
     return this.hours().map((hour, index) => ({
       hour,
       label: current === index ? this.i18n.t('weather.now') : hourLabel(hour.time),
@@ -67,6 +73,7 @@ export class HourlyStrip {
       isPast: current !== null && index < current,
       // Pfeil zeigt in die Richtung, in die der Wind weht (Angabe ist die Herkunft)
       windRotation: hour.windDirection10m === undefined ? null : hour.windDirection10m + 180,
+      windSpeed: hour.windSpeed10m === undefined ? '–' : convertSpeed(hour.windSpeed10m, units),
     }));
   });
 

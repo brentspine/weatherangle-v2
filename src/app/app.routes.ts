@@ -1,5 +1,4 @@
 import { Routes } from '@angular/router';
-import { authGuard } from './core/guards/auth.guard';
 import { guestGuard } from './core/guards/guest.guard';
 
 export const routes: Routes = [
@@ -9,9 +8,13 @@ export const routes: Routes = [
     loadComponent: () => import('./features/home/home').then((m) => m.Home),
   },
   {
+    // Für alle erreichbar: Gäste sehen nur die Einstellungen
     path: 'account',
-    canActivate: [authGuard],
     loadComponent: () => import('./features/account/account').then((m) => m.Account),
+  },
+  {
+    path: 'settings',
+    redirectTo: 'account',
   },
   {
     path: 'places/:target',
